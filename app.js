@@ -62,6 +62,9 @@ function updateProfileDisplay() {
   if (profileButton) {
     profileButton.textContent = activeProfile;
   }
+    console.log("Active profile:", activeProfile);
+    console.log("Protein target:", profiles[activeProfile].proteinTarget);
+}
 
   const profileName = document.getElementById("active-profile-name");
 
