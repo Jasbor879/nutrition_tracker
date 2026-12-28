@@ -7,9 +7,12 @@ let activeProfile = "Pinku";
 
 const profiles = {
   Pinku: {
+    name: "YOUR_FIRST_NAME",
     proteinTarget: 130
   },
+
   Dona: {
+    name: "YOUR_SECOND_NAME",
     proteinTarget: 60
   }
 };
@@ -19,19 +22,16 @@ const profiles = {
 // ==================================
 
 function navigate(pageId, button) {
-  // Hide all pages
   document.querySelectorAll(".page").forEach(page => {
     page.classList.remove("active");
   });
 
-  // Show selected page
   const selectedPage = document.getElementById(pageId);
 
   if (selectedPage) {
     selectedPage.classList.add("active");
   }
 
-  // Update navigation buttons
   document.querySelectorAll(".bottom-nav button").forEach(navButton => {
     navButton.classList.remove("active");
   });
@@ -51,29 +51,29 @@ function navigate(pageId, button) {
 // ==================================
 
 function switchProfile() {
-  activeProfile = activeProfile === "Pinku" ? "Dona" : "Pinku";
+  activeProfile =
+    activeProfile === "Pinku" ? "Dona" : "Pinku";
 
   updateProfileDisplay();
 }
 
 function updateProfileDisplay() {
+  const currentProfile = profiles[activeProfile];
+
   const profileButton = document.getElementById("profile-switch");
 
   if (profileButton) {
-    profileButton.textContent = activeProfile;
+    profileButton.textContent = currentProfile.name;
   }
-    console.log("Active profile:", activeProfile);
-    console.log("Protein target:", profiles[activeProfile].proteinTarget);
-}
 
   const profileName = document.getElementById("active-profile-name");
 
   if (profileName) {
-    profileName.textContent = activeProfile;
+    profileName.textContent = currentProfile.name;
   }
 
-  console.log("Active profile:", activeProfile);
-  console.log("Protein target:", profiles[activeProfile].proteinTarget);
+  console.log("Active profile:", currentProfile.name);
+  console.log("Protein target:", currentProfile.proteinTarget);
 }
 
 // ==================================
