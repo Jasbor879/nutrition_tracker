@@ -1,0 +1,158 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#101b2a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+
+    <title>Donald & Mia | Fitness</title>
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+</head>
+
+<body>
+
+<header class="app-header">
+    <div>
+        <h2>DONALD & MIA</h2>
+        <p>Nutrition & Fitness</p>
+    </div>
+
+    <button id="profileButton">Donald ▾</button>
+</header>
+
+<main>
+
+    <!-- DASHBOARD -->
+    <section id="dashboard" class="page active">
+
+        <h1>Today's Overview</h1>
+
+        <div class="profile-grid">
+
+            <div class="card">
+                <h3>Donald</h3>
+                <p>Protein</p>
+                <h2>0 / 130 g</h2>
+            </div>
+
+            <div class="card">
+                <h3>Mia</h3>
+                <p>Protein</p>
+                <h2>0 / 60 g</h2>
+            </div>
+
+        </div>
+
+        <div class="card">
+            <h3>Today's Activity</h3>
+            <p>No activities recorded yet.</p>
+        </div>
+
+        <div class="card">
+            <h3>Today's Meals</h3>
+            <p>Breakfast · Lunch · Dinner</p>
+        </div>
+
+    </section>
+
+
+    <!-- NUTRITION -->
+    <section id="nutrition" class="page">
+
+        <h1>Nutrition</h1>
+
+        <div class="card">
+            <h3>Food Diary</h3>
+            <p>Track calories, protein, carbs and fats.</p>
+            <button onclick="showMessage('Nutrition module coming next')">
+                Add Food
+            </button>
+        </div>
+
+    </section>
+
+
+    <!-- WORKOUTS -->
+    <section id="workouts" class="page">
+
+        <h1>Workout Planner</h1>
+
+        <div class="card">
+            <h3>Donald · MMA & Strength</h3>
+            <p>Morning cardio and MMA practice.</p>
+            <p>Evening dumbbell, barbell and band training.</p>
+        </div>
+
+        <div class="card">
+            <h3>Mia · Yoga & General Fitness</h3>
+            <p>Yoga, mobility and beginner-friendly exercise.</p>
+            <p>Flexible morning or evening sessions.</p>
+        </div>
+
+    </section>
+
+
+    <!-- PROGRESS -->
+    <section id="progress" class="page">
+
+        <h1>Progress</h1>
+
+        <div class="card">
+            <h3>Fitness Analytics</h3>
+            <p>Your weekly and monthly progress will appear here.</p>
+        </div>
+
+    </section>
+
+
+    <!-- SETTINGS -->
+    <section id="settings" class="page">
+
+        <h1>Settings</h1>
+
+        <div class="card">
+            <h3>Personal Profiles</h3>
+            <p>Manage Donald and Mia's targets and preferences.</p>
+        </div>
+
+    </section>
+
+</main>
+
+
+<!-- BOTTOM NAVIGATION -->
+<nav class="bottom-nav">
+
+    <button class="active" onclick="navigate('dashboard', this)">
+        <span>⌂</span>Home
+    </button>
+
+    <button onclick="navigate('nutrition', this)">
+        <span>🥗</span>Nutrition
+    </button>
+
+    <button onclick="navigate('workouts', this)">
+        <span>🏋️</span>Workout
+    </button>
+
+    <button onclick="navigate('progress', this)">
+        <span>▥</span>Progress
+    </button>
+
+    <button onclick="navigate('settings', this)">
+        <span>⚙</span>Settings
+    </button>
+
+</nav>
+
+
+<script src="app.js"></script>
+
+</body>
+</html>
