@@ -51,7 +51,7 @@ function navigate(pageId, button) {
 // ==================================
 
 function switchProfile() {
-  activeProfile = activeProfile === "Donald" ? "Mia" : "Donald";
+  activeProfile = activeProfile === "Pinku" ? "Dona" : "Pinku";
 
   updateProfileDisplay();
 }
