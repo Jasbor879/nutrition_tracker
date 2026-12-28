@@ -7,12 +7,12 @@ let activeProfile = "Pinku";
 
 const profiles = {
   Pinku: {
-    name: "YOUR_FIRST_NAME",
+    name: "Pinku",
     proteinTarget: 130
   },
 
   Dona: {
-    name: "YOUR_SECOND_NAME",
+    name: "Dona",
     proteinTarget: 60
   }
 };
