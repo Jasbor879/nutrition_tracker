@@ -1,94 +1,154 @@
 "use strict";
 
-/*
- * HUNTER SYSTEM
- * Local-only profile and nutrition planner.
- * No external API or server connection.
- */
-
-const STORAGE_KEY = "hunterFitnessProfiles_v1";
-const ACTIVE_KEY = "hunterFitnessActiveProfile_v1";
+const STORAGE_KEY = "hunterFitnessProfiles_v2";
+const ACTIVE_KEY = "hunterFitnessActiveProfile_v2";
 
 const $ = (id) => document.getElementById(id);
 
-let profiles = loadProfiles();
+let profiles = readProfiles();
 let activeProfileId = localStorage.getItem(ACTIVE_KEY);
 
-function createId() {
-  return "hunter_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
-}
-
-function loadProfiles() {
+function readProfiles() {
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-    return Array.isArray(saved) ? saved : [];
+    const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    return Array.isArray(data) ? data : [];
   } catch (error) {
-    console.error("Could not load profiles:", error);
+    console.error("Profile loading failed:", error);
     return [];
   }
 }
 
-function saveProfiles() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(profiles));
-}
-
-function getActiveProfile() {
-  return profiles.find((profile) => profile.id === activeProfileId) || null;
-}
-
-function setActiveProfile(id) {
-  activeProfileId = id;
-  if (id) {
-    localStorage.setItem(ACTIVE_KEY, id);
-  } else {
-    localStorage.removeItem(ACTIVE_KEY);
+function persistProfiles() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(profiles));
+    return true;
+  } catch (error) {
+    console.error("Profile saving failed:", error);
+    alert("Unable to save. Check your browser storage settings.");
+    return false;
   }
+}
+
+function makeId() {
+  return "hunter_" + Date.now() + "_" +
+    Math.random().toString(36).slice(2, 9);
+}
+
+function activeProfile() {
+  return profiles.find(p => p.id === activeProfileId) || null;
+}
+
+function setActive(id) {
+  activeProfileId = id || null;
+
+  try {
+    if (activeProfileId) {
+      localStorage.setItem(ACTIVE_KEY, activeProfileId);
+    } else {
+      localStorage.removeItem(ACTIVE_KEY);
+    }
+  } catch (error) {
+    console.warn("Could not save active profile:", error);
+  }
+
   renderApp();
 }
 
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, (char) => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#039;"
-  })[char]);
+function rankFor(level) {
+  if (level >= 51) return "S-RANK";
+  if (level >= 36) return "A-RANK";
+  if (level >= 21) return "B-RANK";
+  if (level >= 11) return "C-RANK";
+  if (level >= 6) return "D-RANK";
+  return "E-RANK";
 }
 
-function showMessage(message, isError = false) {
+function goalName(goal) {
+  return {
+    fatloss: "Fat Loss",
+    recomp: "Body Recomposition",
+    maintain: "Weight Maintenance",
+    muscle: "Muscle Gain"
+  }[goal] || "Fitness";
+}
+
+function calculate(profile) {
+  const adjustment = profile.sex === "male" ? 5 : -161;
+
+  const bmr =
+    10 * profile.weight +
+    6.25 * profile.height -
+    5 * profile.age +
+    adjustment;
+
+  const tdee = bmr * profile.activity;
+
+  let calories = tdee;
+
+  if (profile.goal === "fatloss") calories *= 0.85;
+  if (profile.goal === "recomp") calories *= 0.95;
+  if (profile.goal === "muscle") calories *= 1.08;
+
+  let protein;
+
+  if (profile.bodyFat !== null && profile.bodyFat !== undefined) {
+    const leanMass = profile.weight * (1 - profile.bodyFat / 100);
+    protein = leanMass * 2;
+  } else {
+    protein = profile.weight *
+      (profile.goal === "fatloss" ? 1.8 : 1.6);
+  }
+
+  protein = Math.round(
+    Math.max(profile.weight * 1.2, Math.min(protein, profile.weight * 2.2))
+  );
+
+  const fat = Math.round(profile.weight * 0.8);
+  const calorieTarget = Math.round(calories);
+  const carbs = Math.max(
+    0,
+    Math.round((calorieTarget - protein * 4 - fat * 9) / 4)
+  );
+
+  return {
+    bmr: Math.round(bmr),
+    tdee: Math.round(tdee),
+    calories: calorieTarget,
+    protein,
+    fat,
+    carbs,
+    leanMass: profile.bodyFat == null
+      ? null
+      : Math.round(profile.weight * (1 - profile.bodyFat / 100) * 10) / 10
+  };
+}
+
+function showTab(tab) {
+  document.querySelectorAll(".tab-content").forEach(section => {
+    section.classList.toggle("hidden", section.id !== tab);
+  });
+
+  document.querySelectorAll(".nav-button").forEach(button => {
+    button.classList.toggle("active", button.dataset.tab === tab);
+  });
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function message(text, error = false) {
   const element = $("profileMessage");
-  element.textContent = message;
-  element.style.color = isError ? "#ff7b89" : "#53d9a0";
+  element.textContent = text;
+  element.style.color = error ? "#ff8393" : "#4cdda3";
 }
 
-function getRank(level) {
-  if (level >= 51) return "S-RANK HUNTER";
-  if (level >= 36) return "A-RANK HUNTER";
-  if (level >= 21) return "B-RANK HUNTER";
-  if (level >= 11) return "C-RANK HUNTER";
-  if (level >= 6) return "D-RANK HUNTER";
-  return "E-RANK HUNTER";
-}
-
-function showTab(tabName) {
-  document.querySelectorAll(".tab-content").forEach((section) => {
-    section.classList.toggle("hidden", section.id !== tabName);
-  });
-
-  document.querySelectorAll(".tab").forEach((button) => {
-    button.classList.toggle("active", button.dataset.tab === tabName);
-  });
-}
-
-function populateProfileSwitcher() {
+function updateSwitcher() {
   const select = $("profileSwitcher");
   select.innerHTML = "";
 
   if (!profiles.length) {
     const option = document.createElement("option");
     option.value = "";
-    option.textContent = "No profiles";
+    option.textContent = "Create profile";
     select.appendChild(option);
     select.disabled = true;
     return;
@@ -96,7 +156,7 @@ function populateProfileSwitcher() {
 
   select.disabled = false;
 
-  profiles.forEach((profile) => {
+  profiles.forEach(profile => {
     const option = document.createElement("option");
     option.value = profile.id;
     option.textContent = profile.name;
@@ -106,7 +166,7 @@ function populateProfileSwitcher() {
   select.value = activeProfileId;
 }
 
-function fillProfileForm(profile) {
+function fillForm(profile) {
   $("profileId").value = profile?.id || "";
   $("name").value = profile?.name || "";
   $("age").value = profile?.age ?? "";
@@ -120,239 +180,218 @@ function fillProfileForm(profile) {
   $("lactose").value = profile?.lactose || "normal";
   $("meals").value = String(profile?.meals || 4);
   $("allergies").value = profile?.allergies || "";
+
+  $("deleteProfileBtn").disabled = !profile;
 }
 
-function readProfileForm() {
-  const bodyFatInput = $("bodyFat").value.trim();
+function readForm() {
+  const previous = profiles.find(p => p.id === $("profileId").value);
+  const bodyFatValue = $("bodyFat").value.trim();
 
   return {
-    id: $("profileId").value || createId(),
+    id: $("profileId").value || makeId(),
     name: $("name").value.trim(),
     age: Number($("age").value),
     sex: $("sex").value,
     height: Number($("height").value),
     weight: Number($("weight").value),
-    bodyFat: bodyFatInput === "" ? null : Number(bodyFatInput),
+    bodyFat: bodyFatValue === "" ? null : Number(bodyFatValue),
     activity: Number($("activity").value),
     goal: $("goal").value,
     diet: $("diet").value,
     lactose: $("lactose").value,
     meals: Number($("meals").value),
     allergies: $("allergies").value.trim(),
-    level: getActiveProfile()?.level || 1,
-    createdAt: getActiveProfile()?.createdAt || new Date().toISOString(),
+    level: previous?.level || 1,
+    xp: previous?.xp || 0,
+    createdAt: previous?.createdAt || new Date().toISOString(),
     updatedAt: new Date().toISOString()
   };
 }
 
-function validateProfile(profile) {
+function validate(profile) {
   if (!profile.name) return "Enter a hunter name.";
   if (!Number.isFinite(profile.age) || profile.age < 15 || profile.age > 100) {
-    return "Age must be between 15 and 100.";
+    return "Enter a valid age between 15 and 100.";
   }
   if (!Number.isFinite(profile.height) || profile.height < 100 || profile.height > 250) {
-    return "Height must be between 100 and 250 cm.";
+    return "Enter a valid height.";
   }
   if (!Number.isFinite(profile.weight) || profile.weight < 30 || profile.weight > 300) {
-    return "Weight must be between 30 and 300 kg.";
+    return "Enter a valid weight.";
   }
   if (profile.bodyFat !== null &&
-      (!Number.isFinite(profile.bodyFat) || profile.bodyFat < 3 || profile.bodyFat > 70)) {
-    return "Body-fat percentage must be between 3 and 70, or left blank.";
+      (!Number.isFinite(profile.bodyFat) ||
+       profile.bodyFat < 3 || profile.bodyFat > 70)) {
+    return "Enter a valid body-fat percentage or leave it blank.";
   }
   return "";
 }
 
-/*
- * Mifflin-St Jeor equation.
- * These are estimates, not measured metabolic rates.
- */
-function calculateNutrition(profile) {
-  const weight = profile.weight;
-  const height = profile.height;
-  const age = profile.age;
+function renderDashboard(profile) {
+  if (!profile) {
+    $("dashboardName").textContent = "Hunter";
+    $("heroName").textContent = "NEW HUNTER";
+    $("hunterRank").textContent = "UNRANKED";
+    $("hunterLevel").textContent = "01";
+    $("xpText").textContent = "0 / 100 XP";
+    $("xpFill").style.width = "0%";
 
-  const sexAdjustment = profile.sex === "male" ? 5 : -161;
+    $("dashWeight").textContent = "—";
+    $("dashFat").textContent = "—";
+    $("dashHeight").textContent = "—";
+    $("dashCalories").textContent = "—";
 
-  const bmr = (10 * weight) + (6.25 * height) - (5 * age) + sexAdjustment;
-  const tdee = bmr * profile.activity;
+    $("dashboardGoal").textContent = "Register your hunter";
+    $("dashboardSummary").textContent =
+      "Create a profile to activate your personalised nutrition protocol.";
 
-  let calorieTarget = tdee;
-
-  if (profile.goal === "fatloss") {
-    calorieTarget = tdee * 0.85;
-  } else if (profile.goal === "recomp") {
-    calorieTarget = tdee * 0.95;
-  } else if (profile.goal === "muscle") {
-    calorieTarget = tdee * 1.08;
+    $("profileStatus").textContent = "NOT SET";
+    $("nutritionStatus").textContent = "LOCKED";
+    return;
   }
 
-  /*
-   * Protein calculation:
-   * When body fat is supplied, use estimated lean mass.
-   * Otherwise use body weight.
-   */
-  const leanMass = profile.bodyFat !== null
-    ? weight * (1 - profile.bodyFat / 100)
-    : null;
+  const result = calculate(profile);
+  const level = profile.level || 1;
+  const xp = profile.xp || 0;
 
-  let protein;
+  $("dashboardName").textContent = profile.name;
+  $("heroName").textContent = profile.name;
+  $("hunterRank").textContent = rankFor(level);
+  $("hunterLevel").textContent = String(level).padStart(2, "0");
 
-  if (leanMass !== null) {
-    protein = leanMass * 2.0;
-  } else {
-    const multiplier = profile.goal === "fatloss" ? 1.8 : 1.6;
-    protein = weight * multiplier;
-  }
+  $("xpText").textContent = xp + " / 100 XP";
+  $("xpFill").style.width = Math.min(xp, 100) + "%";
 
-  // Keep protein target within a practical general planning range.
-  protein = Math.round(Math.max(weight * 1.2, Math.min(protein, weight * 2.2)));
+  $("dashWeight").textContent = profile.weight;
+  $("dashFat").textContent = profile.bodyFat ?? "—";
+  $("dashHeight").textContent = profile.height;
+  $("dashCalories").textContent = result.calories.toLocaleString("en-IN");
 
-  // General minimum fat planning target.
-  const fat = Math.round(weight * 0.8);
+  $("dashboardGoal").textContent = goalName(profile.goal);
+  $("dashboardSummary").textContent =
+    "Estimated daily energy: " + result.calories.toLocaleString("en-IN") +
+    " kcal. Your protein target is " + result.protein + " g per day.";
 
-  // Carbohydrates provide the remaining calories.
-  const calories = Math.round(calorieTarget);
-  const carbs = Math.max(0, Math.round((calories - (protein * 4) - (fat * 9)) / 4));
-
-  return {
-    bmr: Math.round(bmr),
-    tdee: Math.round(tdee),
-    calories,
-    protein,
-    fat,
-    carbs,
-    leanMass: leanMass === null ? null : Math.round(leanMass * 10) / 10
-  };
+  $("profileStatus").textContent = "ACTIVE";
+  $("nutritionStatus").textContent = "GENERATED";
 }
 
-function getGoalName(goal) {
-  const names = {
-    fatloss: "Fat Loss",
-    recomp: "Body Recomposition",
-    maintain: "Weight Maintenance",
-    muscle: "Muscle Gain"
-  };
-  return names[goal] || "Fitness";
-}
-
-function getMealIdeas(profile) {
-  const ideas = {
+function mealIdeas(profile) {
+  const suggestions = {
     vegetarian: [
-      ["Breakfast", "Oats, Greek yogurt or a suitable dairy alternative, fruit, and seeds."],
-      ["Lunch", "Dal, rice or roti, vegetables, and curd if tolerated."],
+      ["Breakfast", "Oats with Greek yogurt or a suitable alternative, fruit and seeds."],
+      ["Lunch", "Dal, rice or roti, vegetables and curd if tolerated."],
       ["Snack", "Roasted chana, fruit, or a protein-rich yogurt alternative."],
-      ["Dinner", "Paneer or tofu, vegetables, and roti."],
-      ["Extra protein options", "Soya chunks, lentils, beans, chickpeas, tofu and dairy products if tolerated."]
+      ["Dinner", "Paneer or tofu with vegetables and roti."],
+      ["Extra protein", "Soya chunks, lentils, chickpeas, beans and tofu."]
     ],
     eggetarian: [
-      ["Breakfast", "Eggs with whole-grain toast or oats and fruit."],
-      ["Lunch", "Dal, rice or roti, vegetables, and curd if tolerated."],
-      ["Snack", "Boiled eggs, roasted chana, or a protein-rich yogurt alternative."],
+      ["Breakfast", "Eggs with oats or whole-grain toast and fruit."],
+      ["Lunch", "Dal, rice or roti, vegetables and curd if tolerated."],
+      ["Snack", "Boiled eggs, roasted chana or yogurt alternative."],
       ["Dinner", "Egg bhurji, tofu or paneer with vegetables and roti."],
-      ["Extra protein options", "Eggs, soya chunks, lentils, beans, tofu and dairy products if tolerated."]
+      ["Extra protein", "Eggs, soya chunks, lentils, beans and tofu."]
     ],
     nonveg: [
-      ["Breakfast", "Eggs, oats or whole-grain toast, and fruit."],
-      ["Lunch", "Chicken or fish, rice or roti, and vegetables."],
-      ["Snack", "Greek yogurt if tolerated, boiled eggs, or roasted chana."],
-      ["Dinner", "Chicken, fish, eggs or legumes with vegetables and a carbohydrate source."],
-      ["Extra protein options", "Chicken, fish, eggs, lentils, beans, tofu and dairy products if tolerated."]
+      ["Breakfast", "Eggs, oats or whole-grain toast and fruit."],
+      ["Lunch", "Chicken or fish, rice or roti and vegetables."],
+      ["Snack", "Boiled eggs, roasted chana or yogurt if tolerated."],
+      ["Dinner", "Chicken, fish, eggs or legumes with vegetables."],
+      ["Extra protein", "Chicken, fish, eggs, lentils, beans and tofu."]
     ],
     vegan: [
-      ["Breakfast", "Oats with fortified soy milk, fruit, and seeds."],
-      ["Lunch", "Dal, chickpeas or beans with rice or roti and vegetables."],
-      ["Snack", "Roasted chana, soy yogurt, or tofu."],
-      ["Dinner", "Tofu or soya chunks with vegetables and rice or roti."],
-      ["Extra protein options", "Tofu, tempeh, soya chunks, lentils, beans, chickpeas and soy products."]
+      ["Breakfast", "Oats with fortified soy milk, fruit and seeds."],
+      ["Lunch", "Dal, chickpeas or beans with rice or roti."],
+      ["Snack", "Roasted chana, soy yogurt or tofu."],
+      ["Dinner", "Tofu or soya chunks with vegetables and rice."],
+      ["Extra protein", "Tofu, tempeh, soya chunks, lentils and beans."]
     ]
   };
 
-  const meals = ideas[profile.diet] || ideas.vegetarian;
+  let items = suggestions[profile.diet] || suggestions.vegetarian;
 
   if (profile.lactose === "nodairy" || profile.lactose === "lactosefree") {
-    return meals.map(([title, description]) => [
+    items = items.map(([title, description]) => [
       title,
       description
-        .replace(/Greek yogurt or a suitable dairy alternative/gi, "soy yogurt or a suitable dairy-free alternative")
-        .replace(/curd if tolerated/gi, "a dairy-free alternative")
-        .replace(/Greek yogurt if tolerated/gi, "soy yogurt")
-        .replace(/dairy products if tolerated/gi, "dairy-free alternatives")
-        .replace(/dairy products/gi, "dairy-free alternatives")
+        .replace(/Greek yogurt/gi, "soy yogurt")
+        .replace(/curd if tolerated/gi, "dairy-free alternative")
+        .replace(/yogurt if tolerated/gi, "soy yogurt")
+        .replace(/paneer/gi, "tofu")
     ]);
   }
 
   if (profile.lactose === "limited") {
-    return meals.map(([title, description]) => [
+    items = items.map(([title, description]) => [
       title,
       description.replace(/curd if tolerated/gi, "a small portion of curd if tolerated")
     ]);
   }
 
-  return meals;
-}
+  if (profile.allergies) {
+    items = items.map(([title, description]) => [
+      title,
+      description + " Check ingredients carefully against your restrictions: " +
+      profile.allergies + "."
+    ]);
+  }
 
-function applyAvoidanceNotes(meals, allergies) {
-  if (!allergies) return meals;
-
-  return meals.map(([title, description]) => [
-    title,
-    description + " Check ingredient labels and exclude any foods that match your stated restrictions: " + allergies + "."
-  ]);
+  return items;
 }
 
 function renderNutrition(profile) {
+  const empty = $("nutritionEmpty");
+  const results = $("nutritionResults");
+
   if (!profile) {
-    $("nutritionEmpty").classList.remove("hidden");
-    $("nutritionResults").classList.add("hidden");
+    empty.classList.remove("hidden");
+    results.classList.add("hidden");
     return;
   }
 
-  const result = calculateNutrition(profile);
+  const result = calculate(profile);
 
-  $("nutritionEmpty").classList.add("hidden");
-  $("nutritionResults").classList.remove("hidden");
+  empty.classList.add("hidden");
+  results.classList.remove("hidden");
 
-  $("targetCalories").textContent = result.calories.toLocaleString("en-IN") + " kcal";
+  $("targetCalories").textContent =
+    result.calories.toLocaleString("en-IN") + " kcal";
+
   $("proteinTarget").textContent = result.protein;
   $("carbTarget").textContent = result.carbs;
   $("fatTarget").textContent = result.fat;
 
   $("bmrValue").textContent = result.bmr.toLocaleString("en-IN") + " kcal/day";
   $("tdeeValue").textContent = result.tdee.toLocaleString("en-IN") + " kcal/day";
-
-  $("leanMassValue").textContent = result.leanMass === null
-    ? "Not available"
-    : result.leanMass + " kg";
+  $("leanMassValue").textContent =
+    result.leanMass === null ? "Not available" : result.leanMass + " kg";
 
   $("bodyFatNote").textContent = result.leanMass === null
-    ? "Add body-fat percentage in your profile to estimate lean body mass. This measurement is optional."
-    : "Lean body mass is estimated from the body-fat percentage you entered. Measurement accuracy affects the result.";
+    ? "Enter body-fat percentage in your profile to estimate lean body mass."
+    : "Lean body mass is estimated from the body-fat percentage you entered.";
 
   const difference = result.calories - result.tdee;
-  let explanation = "Estimated maintenance calories are your starting reference.";
 
   if (difference < 0) {
-    explanation = "This target uses an estimated " + Math.abs(difference) +
-      " kcal daily deficit for " + getGoalName(profile.goal).toLowerCase() + ".";
+    $("calorieExplanation").textContent =
+      "Estimated deficit of " + Math.abs(difference) +
+      " kcal per day for your " + goalName(profile.goal).toLowerCase() + " goal.";
   } else if (difference > 0) {
-    explanation = "This target uses an estimated " + difference +
-      " kcal daily surplus for " + getGoalName(profile.goal).toLowerCase() + ".";
+    $("calorieExplanation").textContent =
+      "Estimated surplus of " + difference +
+      " kcal per day for your " + goalName(profile.goal).toLowerCase() + " goal.";
   } else {
-    explanation = "This target is set around estimated maintenance for weight maintenance.";
+    $("calorieExplanation").textContent =
+      "Target set around estimated maintenance calories.";
   }
 
-  $("calorieExplanation").textContent = explanation;
+  const container = $("mealSuggestions");
+  container.replaceChildren();
 
-  let meals = applyAvoidanceNotes(getMealIdeas(profile), profile.allergies);
-  const mealCount = profile.meals;
+  const ideas = mealIdeas(profile).slice(0, profile.meals);
 
-  const mealContainer = $("mealSuggestions");
-  mealContainer.innerHTML = "";
-
-  const displayedMeals = meals.slice(0, mealCount);
-
-  displayedMeals.forEach(([title, description]) => {
+  ideas.forEach(([title, description]) => {
     const item = document.createElement("div");
     item.className = "meal-item";
 
@@ -362,106 +401,69 @@ function renderNutrition(profile) {
     const paragraph = document.createElement("p");
     paragraph.textContent = description;
 
-    item.appendChild(heading);
-    item.appendChild(paragraph);
-    mealContainer.appendChild(item);
+    item.append(heading, paragraph);
+    container.appendChild(item);
   });
 
-  if (mealCount > displayedMeals.length) {
-    const extra = document.createElement("div");
-    extra.className = "meal-item";
-    extra.innerHTML = "<strong>Additional meal slots</strong><p>Distribute your remaining protein and calories across additional snacks or meals.</p>";
-    mealContainer.appendChild(extra);
-  }
-
   $("nutritionDisclaimer").textContent =
-    "These recommendations are estimates based on the profile information entered. " +
-    "They are not medical advice. Adjust targets using several weeks of weight and performance trends. " +
-    "Body-fat readings from consumer devices can be inaccurate. " +
-    "Allergy notes are reminders, not automatic safety verification. " +
-    "Do not use this planner as a substitute for clinical nutrition advice.";
-}
-
-function renderDashboard(profile) {
-  if (!profile) {
-    $("hunterName").textContent = "New Hunter";
-    $("hunterRank").textContent = "PROFILE NOT CREATED";
-    $("hunterLevel").textContent = "—";
-    $("dashWeight").textContent = "—";
-    $("dashFat").textContent = "—";
-    $("dashHeight").textContent = "—";
-    $("dashCalories").textContent = "—";
-    $("dashboardGoal").textContent = "Register your hunter profile";
-    $("dashboardSummary").textContent =
-      "Add your body measurements and activity level to generate nutrition recommendations.";
-    return;
-  }
-
-  const nutrition = calculateNutrition(profile);
-
-  $("hunterName").textContent = profile.name;
-  $("hunterRank").textContent = getRank(profile.level || 1);
-  $("hunterLevel").textContent = profile.level || 1;
-
-  $("dashWeight").textContent = profile.weight;
-  $("dashFat").textContent = profile.bodyFat ?? "—";
-  $("dashHeight").textContent = profile.height;
-  $("dashCalories").textContent = nutrition.calories.toLocaleString("en-IN");
-
-  $("dashboardGoal").textContent = getGoalName(profile.goal);
-  $("dashboardSummary").textContent =
-    "Your estimated daily target is " + nutrition.calories.toLocaleString("en-IN") +
-    " kcal, including " + nutrition.protein + " g protein. Review your Nutrition Protocol for the full breakdown.";
+    "Calorie and macro targets are estimates, not medical prescriptions. " +
+    "The Mifflin-St Jeor equation estimates resting energy expenditure, " +
+    "and the activity multiplier estimates maintenance needs. " +
+    "Review your weight and training trends over several weeks before adjusting targets. " +
+    "Food suggestions are not allergy-verified; always check ingredient labels.";
 }
 
 function renderApp() {
-  if (!profiles.some((profile) => profile.id === activeProfileId)) {
-    setActiveProfile(profiles[0]?.id || null);
-    return;
-  }
+  const profile = activeProfile();
 
-  const profile = getActiveProfile();
-
-  populateProfileSwitcher();
+  updateSwitcher();
   renderDashboard(profile);
   renderNutrition(profile);
+  fillForm(profile);
 
   if (profile) {
-    fillProfileForm(profile);
     $("deleteProfileBtn").disabled = false;
     $("deleteProfileBtn").style.opacity = "1";
   } else {
-    fillProfileForm(null);
     $("deleteProfileBtn").disabled = true;
-    $("deleteProfileBtn").style.opacity = "0.5";
+    $("deleteProfileBtn").style.opacity = ".45";
   }
 }
 
 function saveProfile(event) {
   event.preventDefault();
 
-  const profile = readProfileForm();
-  const error = validateProfile(profile);
+  const profile = readForm();
+  const error = validate(profile);
 
   if (error) {
-    showMessage(error, true);
+    message(error, true);
     return;
   }
 
-  const existingIndex = profiles.findIndex((item) => item.id === profile.id);
+  const index = profiles.findIndex(p => p.id === profile.id);
 
-  if (existingIndex >= 0) {
-    profiles[existingIndex] = profile;
+  if (index >= 0) {
+    profiles[index] = profile;
   } else {
     profiles.push(profile);
   }
 
-  saveProfiles();
-  setActiveProfile(profile.id);
-  showMessage("Hunter profile saved successfully.");
+  if (!persistProfiles()) return;
+
+  activeProfileId = profile.id;
+
+  try {
+    localStorage.setItem(ACTIVE_KEY, activeProfileId);
+  } catch (error) {
+    console.warn(error);
+  }
+
+  renderApp();
+  message("Profile saved successfully.");
 }
 
-function startNewProfile() {
+function newProfile() {
   $("profileForm").reset();
   $("profileId").value = "";
   $("activity").value = "1.55";
@@ -470,60 +472,92 @@ function startNewProfile() {
   $("diet").value = "vegetarian";
   $("lactose").value = "normal";
   $("meals").value = "4";
-  showMessage("Enter details for the new hunter profile.");
+
+  message("Enter the new hunter's details.");
   $("name").focus();
 }
 
-function deleteCurrentProfile() {
-  const profile = getActiveProfile();
-
+function deleteProfile() {
+  const profile = activeProfile();
   if (!profile) return;
 
   const confirmed = window.confirm(
-    'Permanently delete "' + profile.name +
-    '" and its locally stored profile data? This cannot be undone.'
+    'Delete "' + profile.name +
+    '" permanently from this browser? This cannot be undone.'
   );
 
   if (!confirmed) return;
 
-  profiles = profiles.filter((item) => item.id !== profile.id);
-  saveProfiles();
+  const previous = profiles;
+  profiles = profiles.filter(p => p.id !== profile.id);
 
-  const nextProfile = profiles[0] || null;
-  setActiveProfile(nextProfile?.id || null);
+  if (!persistProfiles()) {
+    profiles = previous;
+    return;
+  }
 
-  showMessage(
-    nextProfile
-      ? "Profile deleted. Switched to " + nextProfile.name + "."
-      : "Profile deleted. Create a new hunter profile."
-  );
+  const next = profiles[0] || null;
+  activeProfileId = next ? next.id : null;
+
+  try {
+    if (activeProfileId) {
+      localStorage.setItem(ACTIVE_KEY, activeProfileId);
+    } else {
+      localStorage.removeItem(ACTIVE_KEY);
+    }
+  } catch (error) {
+    console.warn(error);
+  }
+
+  renderApp();
+  message(next
+    ? "Profile deleted. Switched to " + next.name + "."
+    : "Profile deleted. You can now create a new profile.");
 }
 
 function initialise() {
-  if (!profiles.length) {
-    setActiveProfile(null);
-  } else if (!profiles.some((profile) => profile.id === activeProfileId)) {
-    setActiveProfile(profiles[0].id);
+  // Repair invalid or missing active profile without recursive rendering.
+  if (!profiles.some(p => p.id === activeProfileId)) {
+    activeProfileId = profiles[0]?.id || null;
   }
 
-  document.querySelectorAll(".tab").forEach((button) => {
+  try {
+    if (activeProfileId) {
+      localStorage.setItem(ACTIVE_KEY, activeProfileId);
+    } else {
+      localStorage.removeItem(ACTIVE_KEY);
+    }
+  } catch (error) {
+    console.warn(error);
+  }
+
+  $("todayDate").textContent = new Date().toLocaleDateString(
+    undefined,
+    { weekday: "short", day: "numeric", month: "short", year: "numeric" }
+  ).toUpperCase();
+
+  document.querySelectorAll(".nav-button").forEach(button => {
     button.addEventListener("click", () => showTab(button.dataset.tab));
   });
 
-  document.querySelectorAll("[data-go]").forEach((button) => {
+  document.querySelectorAll("[data-go]").forEach(button => {
     button.addEventListener("click", () => showTab(button.dataset.go));
   });
 
-  $("profileSwitcher").addEventListener("change", (event) => {
-    setActiveProfile(event.target.value);
-    showMessage("");
+  $("profileSwitcher").addEventListener("change", event => {
+    setActive(event.target.value);
+    message("");
   });
 
   $("profileForm").addEventListener("submit", saveProfile);
-  $("newProfileBtn").addEventListener("click", startNewProfile);
-  $("deleteProfileBtn").addEventListener("click", deleteCurrentProfile);
+  $("newProfileBtn").addEventListener("click", newProfile);
+  $("deleteProfileBtn").addEventListener("click", deleteProfile);
 
   renderApp();
 }
 
-document.addEventListener("DOMContentLoaded", initialise);
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initialise);
+} else {
+  initialise();
+}
