@@ -2,307 +2,364 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#050b16">
-  <title>Hunter System | Fitness Protocol</title>
-  <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+    <meta name="theme-color" content="#171629">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="apple-mobile-web-app-title" content="Hunter Fitness">
+
+    <title>Hunter Fitness System</title>
+
+    <link rel="manifest" href="./manifest.json">
+    <link rel="stylesheet" href="./style.css">
 </head>
+
 <body>
-  <div class="system-bg"></div>
 
-  <header class="topbar">
+<header class="app-header">
     <div class="brand">
-      <div class="brand-icon">H</div>
-      <div>
-        <div class="brand-title">HUNTER SYSTEM</div>
-        <div class="brand-subtitle">PERSONAL DEVELOPMENT PROTOCOL</div>
-      </div>
-    </div>
-    <div class="system-status"><span class="pulse"></span> SYSTEM ONLINE</div>
-    <select id="profileSwitcher" class="profile-switcher" aria-label="Select hunter profile"></select>
-  </header>
-
-  <div class="app-layout">
-    <aside class="sidebar">
-      <div class="sidebar-label">MAIN MENU</div>
-      <button class="nav-button active" data-tab="dashboard">
-        <span>◈</span> Player Status
-      </button>
-      <button class="nav-button" data-tab="profile">
-        <span>▣</span> Hunter Profile
-      </button>
-      <button class="nav-button" data-tab="nutrition">
-        <span>◉</span> Nutrition Protocol
-      </button>
-
-      <div class="sidebar-divider"></div>
-      <div class="sidebar-label">SYSTEM INFORMATION</div>
-      <div class="sidebar-info">
-        <span>VERSION</span><strong>2.0.0</strong>
-      </div>
-      <div class="sidebar-info">
-        <span>STATUS</span><strong class="cyan">ACTIVE</strong>
-      </div>
-      <div class="sidebar-bottom">
-        <div class="sidebar-emblem">◈</div>
-        <div>YOUR LIMITS ARE<br><strong>YET TO BE DEFINED.</strong></div>
-      </div>
-    </aside>
-
-    <main class="main-content">
-      <section class="tab-panel active" id="dashboard">
-        <div class="page-heading">
-          <div>
-            <div class="eyebrow">HUNTER DATABASE / OVERVIEW</div>
-            <h1>PLAYER STATUS</h1>
-            <p class="muted">Your current physical development status.</p>
-          </div>
-          <div class="date-box">
-            <span>LOCAL DATE</span>
-            <strong id="todayDate">--</strong>
-          </div>
+        <div class="brand-icon">H</div>
+        <div>
+            <h1>HUNTER SYSTEM</h1>
+            <p>YOUR FITNESS JOURNEY</p>
         </div>
+    </div>
 
-        <section class="hero-panel">
-          <div class="hero-grid">
-            <div>
-              <div class="eyebrow">REGISTERED HUNTER</div>
-              <h2 id="heroName">UNKNOWN HUNTER</h2>
-              <div class="rank-line">
-                <span class="rank-badge" id="hunterRank">E-RANK</span>
-                <span class="muted">LEVEL <strong id="hunterLevel">1</strong></span>
-              </div>
-              <div class="xp-heading">
-                <span>EXPERIENCE POINTS</span>
-                <strong id="xpText">0 / 100 XP</strong>
-              </div>
-              <div class="xp-track"><div id="xpFill" class="xp-fill"></div></div>
-              <p class="hero-message">Every completed mission brings you closer to evolution.</p>
-            </div>
-            <div class="hero-symbol">
-              <div class="symbol-ring"></div>
-              <div class="symbol-core">H</div>
-              <div class="symbol-caption">HUNTER<br>IDENTITY VERIFIED</div>
-            </div>
-          </div>
-        </section>
+    <div class="header-actions">
+        <span id="connection-status" class="status-pill">
+            Checking...
+        </span>
+        <select id="profile-switch" aria-label="Select profile">
+            <option value="">No Profile</option>
+        </select>
+    </div>
+</header>
+
+
+<main>
+
+    <!-- DASHBOARD -->
+
+    <section id="dashboard" class="page active">
 
         <div class="section-heading">
-          <div><div class="eyebrow">BIOLOGICAL ANALYSIS</div><h2>PLAYER ATTRIBUTES</h2></div>
-          <span class="live-tag">LIVE PROFILE</span>
-        </div>
-
-        <div class="attribute-grid">
-          <article class="data-card">
-            <span>BODY WEIGHT</span>
-            <strong id="dashWeight">--</strong><small>KG</small>
-          </article>
-          <article class="data-card">
-            <span>BODY FAT</span>
-            <strong id="dashFat">--</strong><small>%</small>
-          </article>
-          <article class="data-card">
-            <span>HEIGHT</span>
-            <strong id="dashHeight">--</strong><small>CM</small>
-          </article>
-          <article class="data-card">
-            <span>ENERGY TARGET</span>
-            <strong id="dashCalories">--</strong><small>KCAL</small>
-          </article>
-        </div>
-
-        <div class="dashboard-grid">
-          <article class="system-panel">
-            <div class="panel-heading">
-              <span>◈ DAILY OBJECTIVE</span><span class="panel-code">MISSION 001</span>
+            <div>
+                <p class="eyebrow">HUNTER STATUS</p>
+                <h2>Dashboard</h2>
             </div>
-            <h3 id="dashboardGoal">Awaiting hunter registration</h3>
-            <p id="dashboardSummary" class="muted">Complete your profile to initialise your development protocol.</p>
-            <button class="system-button" data-go="profile">OPEN HUNTER PROFILE →</button>
-          </article>
+            <span class="system-label">SYSTEM ONLINE</span>
+        </div>
 
-          <article class="system-panel">
-            <div class="panel-heading">
-              <span>◈ SYSTEM NOTIFICATIONS</span><span class="panel-code">LOG</span>
+        <div id="welcome-message" class="panel welcome-panel">
+            <div class="welcome-symbol">✦</div>
+            <h2>Your journey begins here.</h2>
+            <p>Create your profile to start building your fitness system.</p>
+            <button class="primary-button" data-go="settings">
+                Create Profile
+            </button>
+        </div>
+
+        <div id="dashboard-content" hidden>
+
+            <div class="hunter-card">
+                <div class="hunter-card-top">
+                    <span>HUNTER PROFILE</span>
+                    <span id="hunter-rank" class="rank-badge">E-RANK</span>
+                </div>
+
+                <h2 id="hunter-name">Hunter</h2>
+
+                <div class="level-row">
+                    <h3 id="hunter-level">LEVEL 01</h3>
+                    <span id="hunter-xp">0 / 100 XP</span>
+                </div>
+
+                <div class="xp-track">
+                    <div id="xp-progress" class="xp-fill"></div>
+                </div>
+
+                <p id="next-rank-message">Your journey starts now.</p>
             </div>
-            <div class="notification">
-              <span class="notification-dot"></span>
-              <div><strong>System initialised</strong><small>Hunter interface operational.</small></div>
+
+            <div class="stats-grid">
+
+                <div class="stat-card">
+                    <span class="stat-icon">🥩</span>
+                    <p>PROTEIN TARGET</p>
+                    <h3 id="protein-target">0 g</h3>
+                </div>
+
+                <div class="stat-card">
+                    <span class="stat-icon">🔥</span>
+                    <p>CALORIE TARGET</p>
+                    <h3 id="calorie-target">0 kcal</h3>
+                </div>
+
             </div>
-            <div class="notification">
-              <span class="notification-dot"></span>
-              <div><strong>Profile synchronisation</strong><small id="profileStatus">Waiting for profile data.</small></div>
+
+            <div class="panel">
+                <div class="panel-heading">
+                    <h3>Hunter Attributes</h3>
+                    <span class="coming-tag">IN DEVELOPMENT</span>
+                </div>
+
+                <div class="attribute-grid">
+                    <div class="attribute">
+                        <span>STRENGTH</span>
+                        <strong>--</strong>
+                    </div>
+                    <div class="attribute">
+                        <span>ENDURANCE</span>
+                        <strong>--</strong>
+                    </div>
+                    <div class="attribute">
+                        <span>DISCIPLINE</span>
+                        <strong>--</strong>
+                    </div>
+                    <div class="attribute">
+                        <span>MOBILITY</span>
+                        <strong>--</strong>
+                    </div>
+                </div>
             </div>
-            <div class="notification">
-              <span class="notification-dot"></span>
-              <div><strong>Nutrition protocol</strong><small id="nutritionStatus">Awaiting biological data.</small></div>
+
+            <div class="panel">
+                <div class="panel-heading">
+                    <h3>Active Objectives</h3>
+                    <span class="coming-tag">COMING NEXT</span>
+                </div>
+                <p class="muted">
+                    Your daily meal and workout missions will appear here.
+                </p>
             </div>
-          </article>
+
+            <div class="panel">
+                <h3>Fitness Goals</h3>
+                <div id="goal-display" class="goal-display"></div>
+            </div>
+
         </div>
 
-        <article class="system-panel quest-panel">
-          <div class="panel-heading">
-            <span>◈ DAILY QUEST MODULE</span>
-            <span class="locked-tag">AWAITING ACTIVATION</span>
-          </div>
-          <h3>YOUR NEXT EVOLUTION STARTS HERE.</h3>
-          <p class="muted">Nutrition, training and recovery missions will be integrated into this system.</p>
-        </article>
-      </section>
+    </section>
 
-      <section class="tab-panel" id="profile">
-        <div class="page-heading">
-          <div>
-            <div class="eyebrow">HUNTER REGISTRATION / DATA ENTRY</div>
-            <h1>HUNTER PROFILE</h1>
-            <p class="muted">Configure your biological and development parameters.</p>
-          </div>
+
+    <!-- NUTRITION -->
+
+    <section id="nutrition" class="page">
+
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">NUTRITION SYSTEM</p>
+                <h2>Meal Planner</h2>
+            </div>
         </div>
 
-        <form id="profileForm" class="system-panel profile-form">
-          <input type="hidden" id="profileId">
-
-          <div class="form-section-title">01 / BASIC INFORMATION</div>
-          <div class="form-grid">
-            <label>Hunter name
-              <input id="name" type="text" placeholder="Enter name" required>
-            </label>
-            <label>Age
-              <input id="age" type="number" min="13" max="100" placeholder="Years" required>
-            </label>
-            <label>Sex
-              <select id="sex" required>
-                <option value="">Select</option>
-                <option value="male">Male</option>
-                <option value="female">Female</option>
-              </select>
-            </label>
-            <label>Height (cm)
-              <input id="height" type="number" min="100" max="250" step="0.1" placeholder="Height" required>
-            </label>
-            <label>Weight (kg)
-              <input id="weight" type="number" min="30" max="300" step="0.1" placeholder="Weight" required>
-            </label>
-            <label>Body fat (%)
-              <input id="bodyFat" type="number" min="3" max="65" step="0.1" placeholder="Optional">
-            </label>
-          </div>
-
-          <div class="form-section-title">02 / ACTIVITY & DEVELOPMENT</div>
-          <div class="form-grid">
-            <label>Activity level
-              <select id="activity">
-                <option value="1.2">Sedentary</option>
-                <option value="1.375">Lightly active</option>
-                <option value="1.55" selected>Moderately active</option>
-                <option value="1.725">Very active</option>
-                <option value="1.9">Extremely active</option>
-              </select>
-            </label>
-            <label>Primary objective
-              <select id="goal">
-                <option value="fatloss">Fat loss</option>
-                <option value="recomp">Body recomposition</option>
-                <option value="muscle">Muscle development</option>
-                <option value="maintain">Maintenance</option>
-              </select>
-            </label>
-          </div>
-
-          <div class="form-section-title">03 / NUTRITION PREFERENCES</div>
-          <div class="form-grid">
-            <label>Diet classification
-              <select id="diet">
-                <option value="mixed">Mixed diet</option>
-                <option value="vegetarian">Vegetarian</option>
-                <option value="eggetarian">Vegetarian + eggs</option>
-                <option value="vegan">Vegan</option>
-              </select>
-            </label>
-            <label>Dairy preference
-              <select id="lactose">
-                <option value="normal">No restriction</option>
-                <option value="lactose-free">Lactose-free</option>
-                <option value="avoid">Avoid dairy</option>
-              </select>
-            </label>
-            <label>Meals per day
-              <select id="meals">
-                <option value="3">3 meals</option>
-                <option value="4" selected>4 meals</option>
-                <option value="5">5 meals</option>
-                <option value="6">6 meals</option>
-              </select>
-            </label>
-            <label class="full-width">Allergies / foods to avoid
-              <textarea id="allergies" rows="3" placeholder="List allergies or foods to avoid"></textarea>
-            </label>
-          </div>
-
-          <div class="form-actions">
-            <button class="system-button primary" type="submit">SAVE HUNTER DATA</button>
-            <button class="system-button" type="button" id="newProfileBtn">NEW PROFILE</button>
-            <button class="system-button danger" type="button" id="deleteProfileBtn">DELETE PROFILE</button>
-          </div>
-          <p id="profileMessage" class="form-message" aria-live="polite"></p>
-        </form>
-      </section>
-
-      <section class="tab-panel" id="nutrition">
-        <div class="page-heading">
-          <div>
-            <div class="eyebrow">BIOLOGICAL OPTIMISATION / PROTOCOL</div>
-            <h1>NUTRITION PROTOCOL</h1>
-            <p class="muted">Calculated nutritional requirements based on your hunter profile.</p>
-          </div>
+        <div class="panel">
+            <span class="coming-tag">NEXT DEVELOPMENT PHASE</span>
+            <h3>Daily Meal Missions</h3>
+            <p class="muted">
+                Plan breakfast, lunch and dinner. Complete your meals
+                and monitor your nutritional targets.
+            </p>
         </div>
 
-        <div id="nutritionEmpty" class="system-panel empty-state">
-          <div class="empty-symbol">◉</div>
-          <h2>DATA REQUIRED</h2>
-          <p class="muted">Complete your hunter profile to calculate your nutrition targets.</p>
-          <button class="system-button" data-go="profile">CONFIGURE PROFILE →</button>
+    </section>
+
+
+    <!-- WORKOUTS -->
+
+    <section id="workouts" class="page">
+
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">TRAINING SYSTEM</p>
+                <h2>Workout Missions</h2>
+            </div>
         </div>
 
-        <div id="nutritionResults" hidden>
-          <div class="nutrition-hero">
-            <div class="eyebrow">DAILY ENERGY REQUIREMENT</div>
-            <strong id="targetCalories">--</strong>
-            <span>KCAL / DAY</span>
-          </div>
-          <div class="macro-grid">
-            <article class="macro-card protein">
-              <span>PROTEIN</span><strong id="proteinTarget">--</strong><small>GRAMS / DAY</small>
-            </article>
-            <article class="macro-card carbs">
-              <span>CARBOHYDRATES</span><strong id="carbTarget">--</strong><small>GRAMS / DAY</small>
-            </article>
-            <article class="macro-card fats">
-              <span>FATS</span><strong id="fatTarget">--</strong><small>GRAMS / DAY</small>
-            </article>
-          </div>
-
-          <article class="system-panel">
-            <div class="panel-heading"><span>◈ METABOLIC ANALYSIS</span><span class="panel-code">ESTIMATED VALUES</span></div>
-            <div class="analysis-row"><span>Basal metabolic rate</span><strong id="bmrValue">--</strong></div>
-            <div class="analysis-row"><span>Total daily energy expenditure</span><strong id="tdeeValue">--</strong></div>
-            <div class="analysis-row"><span>Estimated lean body mass</span><strong id="leanMassValue">--</strong></div>
-            <p id="bodyFatNote" class="muted"></p>
-            <p id="calorieExplanation" class="muted"></p>
-          </article>
-
-          <article class="system-panel">
-            <div class="panel-heading"><span>◈ SUGGESTED MEAL STRUCTURE</span></div>
-            <div id="mealSuggestions"></div>
-          </article>
-
-          <p id="nutritionDisclaimer" class="disclaimer"></p>
+        <div class="panel">
+            <span class="coming-tag">NEXT DEVELOPMENT PHASE</span>
+            <h3>Training Schedule</h3>
+            <p class="muted">
+                Build your weekly training schedule, log exercises
+                and track your performance.
+            </p>
         </div>
-      </section>
-    </main>
-  </div>
 
-  <script src="app.js"></script>
+    </section>
+
+
+    <!-- PROGRESS -->
+
+    <section id="progress" class="page">
+
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">HUNTER RECORDS</p>
+                <h2>Progress</h2>
+            </div>
+        </div>
+
+        <div class="panel">
+            <span class="coming-tag">NEXT DEVELOPMENT PHASE</span>
+            <h3>Performance Analytics</h3>
+            <p class="muted">
+                Review your weekly consistency, completed missions,
+                training history and level progression.
+            </p>
+        </div>
+
+    </section>
+
+
+    <!-- SETTINGS -->
+
+    <section id="settings" class="page">
+
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">SYSTEM CONFIGURATION</p>
+                <h2>Profile Settings</h2>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h3>Create Hunter Profile</h3>
+
+            <form id="profile-form">
+
+                <label for="profile-name">Display Name</label>
+                <input
+                    id="profile-name"
+                    type="text"
+                    maxlength="40"
+                    placeholder="Enter your display name"
+                    required
+                >
+
+                <label for="profile-protein">Daily Protein Target (g)</label>
+                <input
+                    id="profile-protein"
+                    type="number"
+                    min="1"
+                    max="500"
+                    value="130"
+                    required
+                >
+
+                <label for="profile-calories">Daily Calorie Target (kcal)</label>
+                <input
+                    id="profile-calories"
+                    type="number"
+                    min="1"
+                    max="10000"
+                    value="2000"
+                    required
+                >
+
+                <fieldset class="goal-fieldset">
+                    <legend>Choose Your Fitness Goals</legend>
+                    <p class="muted">You can select multiple goals.</p>
+
+                    <div class="goal-options">
+                        <label><input type="checkbox" name="create-goals" value="fat-loss"> Fat Loss</label>
+                        <label><input type="checkbox" name="create-goals" value="muscle-gain"> Muscle Gain</label>
+                        <label><input type="checkbox" name="create-goals" value="strength"> Strength</label>
+                        <label><input type="checkbox" name="create-goals" value="endurance"> Endurance</label>
+                        <label><input type="checkbox" name="create-goals" value="general-fitness"> General Fitness</label>
+                        <label><input type="checkbox" name="create-goals" value="flexibility"> Flexibility & Mobility</label>
+                        <label><input type="checkbox" name="create-goals" value="sports-performance"> Sports Performance</label>
+                        <label><input type="checkbox" name="create-goals" value="maintenance"> Weight Maintenance</label>
+                    </div>
+                </fieldset>
+
+                <button class="primary-button" type="submit">
+                    Create Profile
+                </button>
+
+            </form>
+        </div>
+
+
+        <div class="panel">
+            <h3>Edit Selected Profile</h3>
+
+            <form id="edit-profile-form">
+
+                <label for="edit-name">Display Name</label>
+                <input id="edit-name" type="text" maxlength="40" required>
+
+                <label for="edit-protein">Daily Protein Target (g)</label>
+                <input id="edit-protein" type="number" min="1" max="500" required>
+
+                <label for="edit-calories">Daily Calorie Target (kcal)</label>
+                <input id="edit-calories" type="number" min="1" max="10000" required>
+
+                <fieldset class="goal-fieldset">
+                    <legend>Fitness Goals</legend>
+                    <p class="muted">Select all that apply.</p>
+
+                    <div class="goal-options">
+                        <label><input type="checkbox" name="edit-goals" value="fat-loss"> Fat Loss</label>
+                        <label><input type="checkbox" name="edit-goals" value="muscle-gain"> Muscle Gain</label>
+                        <label><input type="checkbox" name="edit-goals" value="strength"> Strength</label>
+                        <label><input type="checkbox" name="edit-goals" value="endurance"> Endurance</label>
+                        <label><input type="checkbox" name="edit-goals" value="general-fitness"> General Fitness</label>
+                        <label><input type="checkbox" name="edit-goals" value="flexibility"> Flexibility & Mobility</label>
+                        <label><input type="checkbox" name="edit-goals" value="sports-performance"> Sports Performance</label>
+                        <label><input type="checkbox" name="edit-goals" value="maintenance"> Weight Maintenance</label>
+                    </div>
+                </fieldset>
+
+                <button class="primary-button" type="submit">
+                    Save Profile
+                </button>
+
+            </form>
+        </div>
+
+    </section>
+
+</main>
+
+
+<!-- BOTTOM NAVIGATION -->
+
+<nav class="bottom-nav">
+
+    <button class="active" data-page="dashboard">
+        <span>⌂</span>
+        Home
+    </button>
+
+    <button data-page="nutrition">
+        <span>◈</span>
+        Nutrition
+    </button>
+
+    <button data-page="workouts">
+        <span>⚔</span>
+        Training
+    </button>
+
+    <button data-page="progress">
+        <span>▥</span>
+        Progress
+    </button>
+
+    <button data-page="settings">
+        <span>⚙</span>
+        Settings
+    </button>
+
+</nav>
+
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="./app.js"></script>
+
 </body>
 </html>
