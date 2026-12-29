@@ -3,232 +3,305 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#080b12">
-  <title>Hunter System | Fitness Planner</title>
+  <meta name="theme-color" content="#080b13">
+  <title>Hunter System</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+
   <header class="topbar">
-    <div>
-      <div class="eyebrow">HUNTER ASSOCIATION</div>
-      <h1>HUNTER <span>SYSTEM</span></h1>
+    <a class="brand" href="#" aria-label="Hunter System home">
+      <div class="brand-mark">H</div>
+      <div>
+        <div class="brand-name">HUNTER<span>SYSTEM</span></div>
+        <div class="brand-sub">PERSONAL DEVELOPMENT PROTOCOL</div>
+      </div>
+    </a>
+
+    <div class="top-actions">
+      <span class="online-indicator"><i></i> SYSTEM ONLINE</span>
+      <select id="profileSwitcher" aria-label="Switch hunter profile">
+        <option value="">No profile</option>
+      </select>
     </div>
-    <select id="profileSwitcher" aria-label="Select profile"></select>
   </header>
 
-  <main class="container">
-    <section class="hero panel">
-      <div>
-        <div class="eyebrow">YOUR CURRENT STATUS</div>
-        <h2 id="hunterName">Hunter</h2>
-        <p id="hunterRank">E-RANK HUNTER</p>
-      </div>
-      <div class="level-circle">
-        <span>LEVEL</span>
-        <strong id="hunterLevel">1</strong>
-      </div>
-    </section>
+  <main class="app-shell">
+    <aside class="sidebar">
+      <div class="side-label">MAIN MENU</div>
+      <button class="nav-button active" data-tab="dashboard">
+        <span class="nav-icon">◈</span><span>Dashboard</span>
+      </button>
+      <button class="nav-button" data-tab="profile">
+        <span class="nav-icon">◎</span><span>Hunter Profile</span>
+      </button>
+      <button class="nav-button" data-tab="nutrition">
+        <span class="nav-icon">✦</span><span>Nutrition Protocol</span>
+      </button>
 
-    <nav class="tabs" aria-label="Main navigation">
-      <button class="tab active" data-tab="dashboard">Dashboard</button>
-      <button class="tab" data-tab="profile">Profile</button>
-      <button class="tab" data-tab="nutrition">Nutrition</button>
-    </nav>
-
-    <section id="dashboard" class="tab-content">
-      <div class="section-heading">
-        <div>
-          <div class="eyebrow">OVERVIEW</div>
-          <h2>Hunter Dashboard</h2>
-        </div>
-      </div>
-
-      <div class="stats-grid">
-        <article class="panel stat">
-          <span>WEIGHT</span>
-          <strong id="dashWeight">—</strong>
-          <small>kg</small>
-        </article>
-        <article class="panel stat">
-          <span>BODY FAT</span>
-          <strong id="dashFat">—</strong>
-          <small>%</small>
-        </article>
-        <article class="panel stat">
-          <span>HEIGHT</span>
-          <strong id="dashHeight">—</strong>
-          <small>cm</small>
-        </article>
-        <article class="panel stat">
-          <span>DAILY CALORIES</span>
-          <strong id="dashCalories">—</strong>
-          <small>kcal</small>
-        </article>
-      </div>
-
-      <article class="panel">
-        <div class="eyebrow">SYSTEM RECOMMENDATION</div>
-        <h3 id="dashboardGoal">Set your fitness goal</h3>
-        <p id="dashboardSummary" class="muted">
-          Complete your hunter profile to generate your nutrition targets.
-        </p>
-        <button class="primary-btn" data-go="profile">Configure Profile</button>
-      </article>
-    </section>
-
-    <section id="profile" class="tab-content hidden">
-      <div class="section-heading">
-        <div>
-          <div class="eyebrow">HUNTER REGISTRATION</div>
-          <h2>Profile Management</h2>
-        </div>
-      </div>
-
-      <form id="profileForm" class="panel">
-        <input type="hidden" id="profileId">
-
-        <label for="name">Hunter name</label>
-        <input id="name" type="text" maxlength="40" placeholder="Enter profile name" required>
-
-        <div class="form-grid">
+      <div class="sidebar-bottom">
+        <div class="system-card">
+          <span class="system-dot"></span>
           <div>
-            <label for="age">Age (years)</label>
-            <input id="age" type="number" min="15" max="100" required>
+            <strong>LOCAL DATABASE</strong>
+            <small>Your data stays on this device</small>
           </div>
+        </div>
+        <div class="version">HUNTER SYSTEM · V2.0</div>
+      </div>
+    </aside>
+
+    <div class="main-content">
+      <section id="dashboard" class="tab-content">
+        <div class="page-heading">
           <div>
-            <label for="sex">Sex</label>
-            <select id="sex" required>
-              <option value="male">Male</option>
-              <option value="female">Female</option>
+            <div class="eyebrow">HUNTER ASSOCIATION / OVERVIEW</div>
+            <h1>Welcome back, <span id="dashboardName">Hunter</span></h1>
+            <p class="muted">Your progress begins with today's decisions.</p>
+          </div>
+          <div class="date-chip">
+            <span class="date-symbol">◷</span>
+            <span id="todayDate">TODAY</span>
+          </div>
+        </div>
+
+        <div class="hero-card">
+          <div class="hero-grid"></div>
+          <div class="hero-content">
+            <div class="hero-topline">
+              <span class="eyebrow">CURRENT HUNTER STATUS</span>
+              <span class="rank-pill" id="hunterRank">E-RANK</span>
+            </div>
+            <h2 id="heroName">NEW HUNTER</h2>
+            <p class="hero-description">Your body. Your discipline. Your evolution.</p>
+
+            <div class="level-line">
+              <div class="level-number">
+                <small>LEVEL</small>
+                <strong id="hunterLevel">01</strong>
+              </div>
+              <div class="xp-area">
+                <div class="xp-label"><span>EXPERIENCE</span><span id="xpText">0 / 100 XP</span></div>
+                <div class="xp-track"><div class="xp-fill" id="xpFill"></div></div>
+                <small>Complete your training and nutrition goals to progress.</small>
+              </div>
+            </div>
+          </div>
+          <div class="hero-orb"><div class="orb-inner">H</div></div>
+        </div>
+
+        <div class="section-title">
+          <div><span class="eyebrow">CHARACTER DATA</span><h2>Hunter Attributes</h2></div>
+          <button class="text-button" data-go="profile">EDIT PROFILE ↗</button>
+        </div>
+
+        <div class="attribute-grid">
+          <article class="attribute-card">
+            <div class="attribute-icon">⌖</div>
+            <span>BODY WEIGHT</span>
+            <strong id="dashWeight">—</strong>
+            <small>KG</small>
+          </article>
+          <article class="attribute-card">
+            <div class="attribute-icon">◇</div>
+            <span>BODY FAT</span>
+            <strong id="dashFat">—</strong>
+            <small>PERCENT</small>
+          </article>
+          <article class="attribute-card">
+            <div class="attribute-icon">↕</div>
+            <span>HEIGHT</span>
+            <strong id="dashHeight">—</strong>
+            <small>CM</small>
+          </article>
+          <article class="attribute-card highlight-card">
+            <div class="attribute-icon">ϟ</div>
+            <span>CALORIE TARGET</span>
+            <strong id="dashCalories">—</strong>
+            <small>KCAL / DAY</small>
+          </article>
+        </div>
+
+        <div class="dashboard-columns">
+          <article class="content-card">
+            <div class="card-heading">
+              <div><span class="eyebrow">ACTIVE OBJECTIVE</span><h3>Primary Mission</h3></div>
+              <span class="mission-tag">PROFILE</span>
+            </div>
+            <div class="mission-content">
+              <div class="mission-symbol">✧</div>
+              <div>
+                <strong id="dashboardGoal">Register your hunter</strong>
+                <p id="dashboardSummary">Complete your profile to activate your personalised nutrition protocol.</p>
+              </div>
+            </div>
+            <button class="outline-button" data-go="profile">OPEN HUNTER PROFILE <span>→</span></button>
+          </article>
+
+          <article class="content-card">
+            <div class="card-heading">
+              <div><span class="eyebrow">SYSTEM STATUS</span><h3>Protocol Overview</h3></div>
+              <span class="live-tag">LIVE</span>
+            </div>
+            <div class="status-row"><span>Hunter profile</span><strong id="profileStatus">NOT SET</strong></div>
+            <div class="status-row"><span>Nutrition protocol</span><strong id="nutritionStatus">LOCKED</strong></div>
+            <div class="status-row"><span>Local storage</span><strong class="status-good">ACTIVE</strong></div>
+          </article>
+        </div>
+      </section>
+
+      <section id="profile" class="tab-content hidden">
+        <div class="page-heading">
+          <div>
+            <div class="eyebrow">HUNTER ASSOCIATION / REGISTRATION</div>
+            <h1>Hunter <span>Profile</span></h1>
+            <p class="muted">Configure your personal attributes and development objective.</p>
+          </div>
+        </div>
+
+        <form id="profileForm">
+          <input type="hidden" id="profileId">
+
+          <article class="content-card form-card">
+            <div class="form-section-heading"><span class="section-number">01</span><div><h3>Identity</h3><p>Basic hunter information</p></div></div>
+            <label for="name">HUNTER NAME</label>
+            <input id="name" type="text" maxlength="40" placeholder="Enter your hunter name" required>
+
+            <div class="form-grid">
+              <div><label for="age">AGE · YEARS</label><input id="age" type="number" min="15" max="100" placeholder="Age" required></div>
+              <div><label for="sex">SEX</label><select id="sex"><option value="male">Male</option><option value="female">Female</option></select></div>
+            </div>
+          </article>
+
+          <article class="content-card form-card">
+            <div class="form-section-heading"><span class="section-number">02</span><div><h3>Physical Attributes</h3><p>Measurements used for nutrition estimates</p></div></div>
+            <div class="form-grid">
+              <div><label for="height">HEIGHT · CM</label><input id="height" type="number" min="100" max="250" step="0.1" placeholder="e.g. 176" required></div>
+              <div><label for="weight">WEIGHT · KG</label><input id="weight" type="number" min="30" max="300" step="0.1" placeholder="e.g. 75" required></div>
+              <div><label for="bodyFat">BODY FAT · %</label><input id="bodyFat" type="number" min="3" max="70" step="0.1" placeholder="Optional"></div>
+              <div><label for="activity">ACTIVITY LEVEL</label>
+                <select id="activity">
+                  <option value="1.2">Sedentary</option>
+                  <option value="1.375">Lightly active</option>
+                  <option value="1.55" selected>Moderately active</option>
+                  <option value="1.725">Very active</option>
+                  <option value="1.9">Extremely active</option>
+                </select>
+              </div>
+            </div>
+            <p class="field-note">Body-fat percentage is optional. Use a measured estimate rather than guessing.</p>
+          </article>
+
+          <article class="content-card form-card">
+            <div class="form-section-heading"><span class="section-number">03</span><div><h3>Development Objective</h3><p>Choose your primary fitness goal</p></div></div>
+            <label for="goal">PRIMARY FITNESS GOAL</label>
+            <select id="goal">
+              <option value="fatloss">Fat loss</option>
+              <option value="recomp">Body recomposition</option>
+              <option value="maintain">Maintain weight</option>
+              <option value="muscle">Muscle gain</option>
             </select>
-          </div>
-          <div>
-            <label for="height">Height (cm)</label>
-            <input id="height" type="number" min="100" max="250" step="0.1" required>
-          </div>
-          <div>
-            <label for="weight">Weight (kg)</label>
-            <input id="weight" type="number" min="30" max="300" step="0.1" required>
-          </div>
-          <div>
-            <label for="bodyFat">Body fat (%)</label>
-            <input id="bodyFat" type="number" min="3" max="70" step="0.1" placeholder="Optional">
-          </div>
-          <div>
-            <label for="activity">Activity level</label>
-            <select id="activity" required>
-              <option value="1.2">Sedentary — little exercise</option>
-              <option value="1.375">Light — 1–3 days/week</option>
-              <option value="1.55" selected>Moderate — 3–5 days/week</option>
-              <option value="1.725">Very active — 6–7 days/week</option>
-              <option value="1.9">Extremely active — intense training</option>
+
+            <label for="diet">DIET PREFERENCE</label>
+            <select id="diet">
+              <option value="vegetarian">Vegetarian</option>
+              <option value="eggetarian">Vegetarian + eggs</option>
+              <option value="nonveg">Non-vegetarian</option>
+              <option value="vegan">Vegan</option>
             </select>
+
+            <label for="lactose">DAIRY PREFERENCE</label>
+            <select id="lactose">
+              <option value="normal">Dairy is fine</option>
+              <option value="limited">Limited dairy</option>
+              <option value="lactosefree">Lactose-free only</option>
+              <option value="nodairy">No dairy</option>
+            </select>
+
+            <label for="meals">MEALS PER DAY</label>
+            <select id="meals">
+              <option value="3">3 meals</option>
+              <option value="4" selected>4 meals</option>
+              <option value="5">5 meals</option>
+              <option value="6">6 meals</option>
+            </select>
+
+            <label for="allergies">ALLERGIES / FOODS TO AVOID</label>
+            <textarea id="allergies" rows="3" placeholder="List foods or ingredients to avoid"></textarea>
+          </article>
+
+          <div class="save-row">
+            <p id="profileMessage" aria-live="polite"></p>
+            <div class="button-row">
+              <button type="button" id="newProfileBtn" class="outline-button">+ NEW PROFILE</button>
+              <button type="submit" class="primary-button">SAVE PROFILE <span>↗</span></button>
+            </div>
+          </div>
+        </form>
+
+        <article class="content-card danger-card">
+          <div><span class="eyebrow">DANGER ZONE</span><h3>Delete Hunter Profile</h3><p>This permanently removes the selected profile from this browser.</p></div>
+          <button type="button" id="deleteProfileBtn" class="danger-button">DELETE PROFILE</button>
+        </article>
+      </section>
+
+      <section id="nutrition" class="tab-content hidden">
+        <div class="page-heading">
+          <div>
+            <div class="eyebrow">HUNTER ASSOCIATION / BIOLOGICAL SUPPORT</div>
+            <h1>Nutrition <span>Protocol</span></h1>
+            <p class="muted">Your estimated daily energy and macronutrient requirements.</p>
           </div>
         </div>
 
-        <label for="goal">Primary fitness goal</label>
-        <select id="goal" required>
-          <option value="fatloss">Fat loss</option>
-          <option value="recomp">Body recomposition</option>
-          <option value="maintain">Maintain weight</option>
-          <option value="muscle">Muscle gain</option>
-        </select>
-
-        <label for="diet">Diet preference</label>
-        <select id="diet" required>
-          <option value="vegetarian">Vegetarian</option>
-          <option value="eggetarian">Vegetarian + eggs</option>
-          <option value="nonveg">Non-vegetarian</option>
-          <option value="vegan">Vegan</option>
-        </select>
-
-        <label for="lactose">Dairy preference</label>
-        <select id="lactose">
-          <option value="normal">Dairy is fine</option>
-          <option value="limited">Limited dairy</option>
-          <option value="lactosefree">Lactose-free only</option>
-          <option value="nodairy">No dairy</option>
-        </select>
-
-        <label for="meals">Meals per day</label>
-        <select id="meals">
-          <option value="3">3 meals</option>
-          <option value="4" selected>4 meals</option>
-          <option value="5">5 meals</option>
-          <option value="6">6 meals</option>
-        </select>
-
-        <label for="allergies">Allergies, restrictions or foods to avoid</label>
-        <textarea id="allergies" rows="3" placeholder="Example: peanuts, soy, mushrooms..."></textarea>
-
-        <div class="button-row">
-          <button type="submit" class="primary-btn">Save Hunter Profile</button>
-          <button type="button" id="newProfileBtn" class="secondary-btn">New Profile</button>
+        <div id="nutritionEmpty" class="content-card empty-state">
+          <div class="empty-symbol">✧</div>
+          <h2>Protocol not activated</h2>
+          <p>Create a hunter profile to calculate your personalised nutrition targets.</p>
+          <button class="primary-button" data-go="profile">REGISTER PROFILE →</button>
         </div>
-        <p id="profileMessage" class="message" aria-live="polite"></p>
-      </form>
 
-      <article class="panel danger-panel">
-        <div class="eyebrow">PROFILE MANAGEMENT</div>
-        <h3>Delete Current Profile</h3>
-        <p class="muted">Permanently deletes this profile and its locally stored profile data. This cannot be undone.</p>
-        <button id="deleteProfileBtn" class="danger-btn">Delete Profile</button>
-      </article>
-    </section>
+        <div id="nutritionResults" class="hidden">
+          <article class="calorie-card">
+            <div class="eyebrow">RECOMMENDED DAILY ENERGY</div>
+            <div class="calorie-value" id="targetCalories">—</div>
+            <div class="calorie-unit">KILOCALORIES / DAY</div>
+            <p id="calorieExplanation"></p>
+          </article>
 
-    <section id="nutrition" class="tab-content hidden">
-      <div class="section-heading">
-        <div>
-          <div class="eyebrow">PERSONALISED NUTRITION</div>
-          <h2>Nutrition Protocol</h2>
-        </div>
-      </div>
-
-      <div id="nutritionEmpty" class="panel">
-        <p class="muted">Complete your profile to generate nutrition recommendations.</p>
-        <button class="primary-btn" data-go="profile">Complete Profile</button>
-      </div>
-
-      <div id="nutritionResults" class="hidden">
-        <article class="panel">
-          <div class="eyebrow">DAILY ENERGY TARGET</div>
-          <div class="calorie-number" id="targetCalories">—</div>
-          <p class="muted" id="calorieExplanation"></p>
+          <div class="section-title"><div><span class="eyebrow">MACRONUTRIENT DISTRIBUTION</span><h2>Daily Targets</h2></div></div>
           <div class="macro-grid">
-            <div><span>PROTEIN</span><strong id="proteinTarget">—</strong><small>grams</small></div>
-            <div><span>CARBS</span><strong id="carbTarget">—</strong><small>grams</small></div>
-            <div><span>FATS</span><strong id="fatTarget">—</strong><small>grams</small></div>
+            <article class="macro-card protein"><span>PROTEIN</span><strong id="proteinTarget">—</strong><small>GRAMS / DAY</small><div class="macro-bar"><i></i></div></article>
+            <article class="macro-card carbs"><span>CARBOHYDRATES</span><strong id="carbTarget">—</strong><small>GRAMS / DAY</small><div class="macro-bar"><i></i></div></article>
+            <article class="macro-card fats"><span>FATS</span><strong id="fatTarget">—</strong><small>GRAMS / DAY</small><div class="macro-bar"><i></i></div></article>
           </div>
-        </article>
 
-        <article class="panel">
-          <div class="eyebrow">BODY COMPOSITION</div>
-          <h3>Estimated metrics</h3>
-          <div class="metric-row"><span>BMR</span><strong id="bmrValue">—</strong></div>
-          <div class="metric-row"><span>Estimated maintenance calories</span><strong id="tdeeValue">—</strong></div>
-          <div class="metric-row"><span>Lean body mass</span><strong id="leanMassValue">—</strong></div>
-          <p class="muted small" id="bodyFatNote"></p>
-        </article>
+          <article class="content-card">
+            <div class="card-heading"><div><span class="eyebrow">METABOLIC ESTIMATES</span><h3>Energy Analysis</h3></div><span class="live-tag">ESTIMATE</span></div>
+            <div class="status-row"><span>Basal metabolic rate</span><strong id="bmrValue">—</strong></div>
+            <div class="status-row"><span>Maintenance calories</span><strong id="tdeeValue">—</strong></div>
+            <div class="status-row"><span>Estimated lean body mass</span><strong id="leanMassValue">—</strong></div>
+            <p class="field-note" id="bodyFatNote"></p>
+          </article>
 
-        <article class="panel">
-          <div class="eyebrow">MEAL STRUCTURE</div>
-          <h3>Suggested daily meals</h3>
-          <p class="muted small">These are food ideas, not a fixed meal plan. Adjust portions to meet your targets.</p>
-          <div id="mealSuggestions"></div>
-        </article>
+          <div class="section-title"><div><span class="eyebrow">FOOD SELECTION</span><h2>Suggested Meal Structure</h2></div></div>
+          <article class="content-card">
+            <p class="muted">Food suggestions are starting points. Adjust portions to reach your daily calorie and macro targets.</p>
+            <div id="mealSuggestions"></div>
+          </article>
 
-        <article class="panel">
-          <div class="eyebrow">SYSTEM NOTES</div>
-          <p id="nutritionDisclaimer" class="muted small"></p>
-        </article>
-      </div>
-    </section>
+          <article class="notice-card">
+            <span class="eyebrow">SYSTEM NOTICE</span>
+            <p id="nutritionDisclaimer"></p>
+          </article>
+        </div>
+      </section>
+    </div>
   </main>
 
-  <footer>
-    <p>HUNTER SYSTEM · YOUR DATA STAYS ON THIS DEVICE</p>
-  </footer>
-
+  <footer>HUNTER SYSTEM · PERSONAL DEVELOPMENT PROTOCOL · LOCAL DATA ONLY</footer>
   <script src="app.js"></script>
 </body>
 </html>
