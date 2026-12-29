@@ -1,108 +1,133 @@
 
-const CACHE_NAME = "hunter-fitness-v1";
+const CACHE_NAME = "hunter-fitness-v2";
 
 const APP_FILES = [
-    "./",
     "./index.html",
     "./style.css",
     "./app.js",
     "./manifest.json"
 ];
 
+const APP_URL = new URL("./index.html", self.registration.scope);
 
-// INSTALL
+
+// INSTALL: Cache the application files
 
 self.addEventListener("install", event => {
-
     event.waitUntil(
-        caches.open(CACHE_NAME)
-            .then(cache => cache.addAll(APP_FILES))
-            .then(() => self.skipWaiting())
-    );
+        (async () => {
+            const cache = await caches.open(CACHE_NAME);
 
+            for (const file of APP_FILES) {
+                const url = new URL(file, self.registration.scope);
+
+                const response = await fetch(url);
+
+                if (!response.ok) {
+                    throw new Error("Could not cache: " + file);
+                }
+
+                await cache.put(url, response);
+            }
+
+            await self.skipWaiting();
+        })()
+    );
 });
 
 
-// ACTIVATE
+// ACTIVATE: Remove old application caches
 
 self.addEventListener("activate", event => {
-
     event.waitUntil(
-        caches.keys().then(keys => {
-            return Promise.all(
+        (async () => {
+            const keys = await caches.keys();
+
+            await Promise.all(
                 keys
-                    .filter(key => key !== CACHE_NAME)
+                    .filter(key =>
+                        key.startsWith("hunter-fitness-") &&
+                        key !== CACHE_NAME
+                    )
                     .map(key => caches.delete(key))
             );
-        }).then(() => self.clients.claim())
-    );
 
+            await self.clients.claim();
+        })()
+    );
 });
 
 
-// FETCH
+// FETCH: Serve cached files when offline
 
 self.addEventListener("fetch", event => {
-
     const request = event.request;
 
-    if (request.method !== "GET") {
-        return;
-    }
+    if (request.method !== "GET") return;
 
     const url = new URL(request.url);
 
-    if (url.origin !== self.location.origin) {
-        return;
-    }
+    // Only handle this application's own files.
+    if (url.origin !== self.location.origin) return;
 
-    // App navigation: use cached page if offline.
+    // Navigation requests
     if (request.mode === "navigate") {
-
         event.respondWith(
-            fetch(request)
-                .then(response => {
-                    const copy = response.clone();
+            (async () => {
+                try {
+                    const response = await fetch(request);
 
-                    caches.open(CACHE_NAME).then(cache => {
-                        cache.put("./index.html", copy);
-                    });
+                    if (response.ok) {
+                        const cache = await caches.open(CACHE_NAME);
+                        await cache.put(request, response.clone());
+                    }
 
                     return response;
-                })
-                .catch(async () => {
-                    return (
-                        await caches.match("./index.html")
-                    ) || Response.error();
-                })
+
+                } catch (error) {
+                    const cached =
+                        await caches.match(request) ||
+                        await caches.match(APP_URL.href);
+
+                    if (cached) return cached;
+
+                    return new Response(
+                        "The app is not available offline yet. Connect to the internet once and reopen it.",
+                        {
+                            headers: {
+                                "Content-Type": "text/plain"
+                            }
+                        }
+                    );
+                }
+            })()
         );
 
         return;
     }
 
-    // Other local app files: cache first.
+    // Application assets: cache first
     event.respondWith(
-        caches.match(request).then(cached => {
+        (async () => {
+            const cached = await caches.match(request);
 
-            if (cached) {
-                return cached;
-            }
+            if (cached) return cached;
 
-            return fetch(request).then(response => {
+            try {
+                const response = await fetch(request);
 
                 if (response.ok) {
-                    const copy = response.clone();
-
-                    caches.open(CACHE_NAME).then(cache => {
-                        cache.put(request, copy);
-                    });
+                    const cache = await caches.open(CACHE_NAME);
+                    await cache.put(request, response.clone());
                 }
 
                 return response;
 
-            });
-
-        })
+            } catch (error) {
+                return new Response("Resource unavailable offline.", {
+                    status: 503
+                });
+            }
+        })()
     );
-
 });
