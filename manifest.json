@@ -1,13 +1,11 @@
-
 {
-  "name": "Hunter System - Fitness Planner",
-  "short_name": "Hunter System",
-  "description": "A personal offline-first fitness and nutrition planner.",
+  "name": "Hunter Fitness System",
+  "short_name": "Hunter Fitness",
+  "description": "Offline-first nutrition and fitness progression system",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#090912",
-  "theme_color": "#090912",
-  "icons": []
+  "background_color": "#10101b",
+  "theme_color": "#171629"
 }
