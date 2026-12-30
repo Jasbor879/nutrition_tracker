@@ -26,7 +26,6 @@
     </header>
 
     <main>
-      <!-- DASHBOARD -->
       <section id="dashboardPage" class="page active">
         <div class="page-heading">
           <div>
@@ -45,7 +44,6 @@
               <span id="profileGoal">Create a profile to begin</span>
             </div>
           </div>
-
           <div class="rank-row">
             <div>
               <span class="eyebrow">HUNTER RANK</span>
@@ -56,7 +54,6 @@
               <strong id="hunterLevel">01</strong>
             </div>
           </div>
-
           <div class="xp-header">
             <span>EXPERIENCE</span>
             <span id="xpText">0 / 100 XP</span>
@@ -68,28 +65,11 @@
           <h3>HUNTER ATTRIBUTES</h3>
           <span class="eyebrow">CURRENT STATUS</span>
         </div>
-
         <div class="attribute-grid">
-          <div class="attribute-card">
-            <span>STR</span>
-            <strong id="strengthStat">01</strong>
-            <small>Strength</small>
-          </div>
-          <div class="attribute-card">
-            <span>END</span>
-            <strong id="enduranceStat">01</strong>
-            <small>Endurance</small>
-          </div>
-          <div class="attribute-card">
-            <span>DIS</span>
-            <strong id="disciplineStat">01</strong>
-            <small>Discipline</small>
-          </div>
-          <div class="attribute-card">
-            <span>MOB</span>
-            <strong id="mobilityStat">01</strong>
-            <small>Mobility</small>
-          </div>
+          <div class="attribute-card"><span>STR</span><strong id="strengthStat">01</strong><small>Strength</small></div>
+          <div class="attribute-card"><span>END</span><strong id="enduranceStat">01</strong><small>Endurance</small></div>
+          <div class="attribute-card"><span>DIS</span><strong id="disciplineStat">01</strong><small>Discipline</small></div>
+          <div class="attribute-card"><span>MOB</span><strong id="mobilityStat">01</strong><small>Mobility</small></div>
         </div>
 
         <section class="panel overview-panel">
@@ -97,30 +77,12 @@
             <h3>DAILY OVERVIEW</h3>
             <span class="eyebrow">PERSONAL TARGETS</span>
           </div>
-
           <div class="overview-grid">
-            <div>
-              <span>CALORIE TARGET</span>
-              <strong id="calorieTarget">—</strong>
-              <small>kcal / day</small>
-            </div>
-            <div>
-              <span>PROTEIN TARGET</span>
-              <strong id="proteinTarget">—</strong>
-              <small>g / day</small>
-            </div>
-            <div>
-              <span>CARBS TARGET</span>
-              <strong id="carbTarget">—</strong>
-              <small>g / day</small>
-            </div>
-            <div>
-              <span>FAT TARGET</span>
-              <strong id="fatTarget">—</strong>
-              <small>g / day</small>
-            </div>
+            <div><span>CALORIE TARGET</span><strong id="calorieTarget">—</strong><small>kcal / day</small></div>
+            <div><span>PROTEIN TARGET</span><strong id="proteinTarget">—</strong><small>g / day</small></div>
+            <div><span>CARBS TARGET</span><strong id="carbTarget">—</strong><small>g / day</small></div>
+            <div><span>FAT TARGET</span><strong id="fatTarget">—</strong><small>g / day</small></div>
           </div>
-
           <div class="goal-list" id="goalList"></div>
         </section>
 
@@ -152,38 +114,87 @@
         </div>
 
         <section class="panel">
-          <h3>DAILY NUTRITION TARGETS</h3>
-          <p class="muted">Calculated from your current profile and selected fitness goals.</p>
-
-          <div class="nutrition-target-grid">
-            <div class="target-card">
-              <span>CALORIES</span>
-              <strong id="nutritionCalories">—</strong>
-              <small>kcal / day</small>
+          <div class="nutrition-date-row">
+            <div>
+              <h3 id="nutritionDateTitle">TODAY'S INTAKE</h3>
+              <p class="muted" id="nutritionDateLabel"></p>
             </div>
-            <div class="target-card">
-              <span>PROTEIN</span>
-              <strong id="nutritionProtein">—</strong>
-              <small>g / day</small>
+            <input id="nutritionDate" class="date-input" type="date" aria-label="Nutrition date">
+          </div>
+          <div class="nutrition-progress-grid">
+            <div class="macro-progress">
+              <span>CALORIES</span><strong id="consumedCalories">0</strong>
+              <small id="calorieProgressText">0 / — kcal</small>
+              <div class="macro-track"><i id="calorieProgressBar"></i></div>
             </div>
-            <div class="target-card">
-              <span>CARBOHYDRATES</span>
-              <strong id="nutritionCarbs">—</strong>
-              <small>g / day</small>
+            <div class="macro-progress">
+              <span>PROTEIN</span><strong id="consumedProtein">0 g</strong>
+              <small id="proteinProgressText">0 / — g</small>
+              <div class="macro-track"><i id="proteinProgressBar"></i></div>
             </div>
-            <div class="target-card">
-              <span>FATS</span>
-              <strong id="nutritionFats">—</strong>
-              <small>g / day</small>
+            <div class="macro-progress">
+              <span>CARBS</span><strong id="consumedCarbs">0 g</strong>
+              <small id="carbsProgressText">0 / — g</small>
+              <div class="macro-track"><i id="carbsProgressBar"></i></div>
             </div>
+            <div class="macro-progress">
+              <span>FATS</span><strong id="consumedFats">0 g</strong>
+              <small id="fatsProgressText">0 / — g</small>
+              <div class="macro-track"><i id="fatsProgressBar"></i></div>
+            </div>
+          </div>
+          <div class="fibre-line">
+            <span>Fibre consumed</span>
+            <strong id="consumedFibre">0 g</strong>
           </div>
         </section>
 
         <section class="panel">
-          <h3>HOW YOUR TARGETS ARE CALCULATED</h3>
-          <div id="nutritionExplanation" class="recommendation-text">
-            Create a complete profile to calculate your nutrition targets.
+          <div class="section-heading">
+            <h3>ADD FOOD</h3>
+            <span class="eyebrow">DATABASE + CUSTOM</span>
           </div>
+          <label for="foodSearch">Search Indian and international foods</label>
+          <input id="foodSearch" class="nutrition-input" type="search" placeholder="e.g. paneer, oats, chicken breast">
+          <div id="foodSearchResults" class="food-search-results">
+            <p class="muted">Search the food database to add an item.</p>
+          </div>
+          <div class="nutrition-actions">
+            <button type="button" class="secondary-btn" id="openCustomFoodBtn">＋ Create custom food</button>
+            <button type="button" class="secondary-btn" id="openQuickMacroBtn">＋ Quick macros</button>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="section-heading">
+            <h3>MEAL LOG</h3>
+            <span class="eyebrow">SELECTED DAY</span>
+          </div>
+          <div id="mealLogList" class="meal-log-list"></div>
+        </section>
+
+        <section class="panel">
+          <div class="section-heading">
+            <h3>NUTRITION REPORTS</h3>
+            <span class="eyebrow">INTAKE HISTORY</span>
+          </div>
+          <div class="report-tabs">
+            <button type="button" class="report-tab active" data-report="daily">Daily</button>
+            <button type="button" class="report-tab" data-report="weekly">Weekly</button>
+            <button type="button" class="report-tab" data-report="monthly">Monthly</button>
+          </div>
+          <div id="nutritionReport" class="nutrition-report"></div>
+        </section>
+
+        <section class="panel">
+          <h3>DAILY NUTRITION TARGETS</h3>
+          <div class="nutrition-target-grid">
+            <div class="target-card"><span>CALORIES</span><strong id="nutritionCalories">—</strong><small>kcal / day</small></div>
+            <div class="target-card"><span>PROTEIN</span><strong id="nutritionProtein">—</strong><small>g / day</small></div>
+            <div class="target-card"><span>CARBOHYDRATES</span><strong id="nutritionCarbs">—</strong><small>g / day</small></div>
+            <div class="target-card"><span>FATS</span><strong id="nutritionFats">—</strong><small>g / day</small></div>
+          </div>
+          <div id="nutritionExplanation" class="recommendation-text"></div>
         </section>
       </section>
 
@@ -195,7 +206,6 @@
             <h2>Workouts</h2>
           </div>
         </div>
-
         <section class="panel">
           <h3>YOUR TRAINING PROTOCOL</h3>
           <p class="muted">Weekly training recommendations based on your selected goals.</p>
@@ -203,7 +213,6 @@
             Create a complete profile to receive your workout recommendations.
           </div>
         </section>
-
         <section class="panel">
           <h3>TRAINING PRINCIPLES</h3>
           <ul class="principle-list">
@@ -223,7 +232,6 @@
             <h2>Progress</h2>
           </div>
         </div>
-
         <section class="panel">
           <div class="empty-icon">◉</div>
           <h3>Progress tracking</h3>
@@ -239,13 +247,11 @@
             <h2>Settings</h2>
           </div>
         </div>
-
         <section class="panel">
           <h3>PROFILE MANAGEMENT</h3>
           <p>Profiles are saved locally on this device and are not uploaded to the website.</p>
           <button class="secondary-btn full-btn" id="settingsProfilesBtn">Manage profiles</button>
         </section>
-
         <section class="panel">
           <h3>LOCAL DATA</h3>
           <p>Your information is stored in this browser. Export a backup before clearing browser data or changing devices.</p>
@@ -258,39 +264,26 @@
           </div>
           <p class="small-note" id="backupStatus"></p>
         </section>
-
         <section class="panel">
           <h3>DEVICE STORAGE</h3>
           <p id="storageDescription">Checking local storage…</p>
           <button class="danger-btn full-btn" id="clearAllDataBtn">Delete all local app data</button>
           <p class="small-note">This action cannot be undone unless you have a backup.</p>
         </section>
-
         <p class="footer-note">HUNTER SYSTEM · DEVICE-LOCAL EDITION</p>
       </section>
     </main>
 
-    <!-- BOTTOM NAVIGATION -->
     <nav class="bottom-nav">
-      <button class="nav-item active" data-page="dashboardPage">
-        <span>⌂</span><small>Home</small>
-      </button>
-      <button class="nav-item" data-page="nutritionPage">
-        <span>◈</span><small>Nutrition</small>
-      </button>
-      <button class="nav-item" data-page="workoutsPage">
-        <span>⚔</span><small>Workouts</small>
-      </button>
-      <button class="nav-item" data-page="progressPage">
-        <span>◉</span><small>Progress</small>
-      </button>
-      <button class="nav-item" data-page="settingsPage">
-        <span>⚙</span><small>Settings</small>
-      </button>
+      <button class="nav-item active" data-page="dashboardPage"><span>⌂</span><small>Home</small></button>
+      <button class="nav-item" data-page="nutritionPage"><span>◈</span><small>Nutrition</small></button>
+      <button class="nav-item" data-page="workoutsPage"><span>⚔</span><small>Workouts</small></button>
+      <button class="nav-item" data-page="progressPage"><span>◉</span><small>Progress</small></button>
+      <button class="nav-item" data-page="settingsPage"><span>⚙</span><small>Settings</small></button>
     </nav>
   </div>
 
-  <!-- CREATE / EDIT PROFILE -->
+  <!-- PROFILE FORM -->
   <dialog id="profileDialog" class="app-dialog">
     <form id="profileForm">
       <div class="dialog-heading">
@@ -300,58 +293,23 @@
         </div>
         <button type="button" class="close-btn" id="closeProfileDialog">×</button>
       </div>
-
       <input type="hidden" id="editingProfileId">
-
       <label for="profileNameInput">Name</label>
-      <input
-        id="profileNameInput"
-        type="text"
-        maxlength="35"
-        placeholder="Enter your name"
-        required
-      >
+      <input id="profileNameInput" type="text" maxlength="35" placeholder="Enter your name" required>
 
       <div class="form-grid">
         <div>
           <label for="profileHeight">Height (cm)</label>
-          <input
-            id="profileHeight"
-            type="number"
-            min="100"
-            max="250"
-            step="0.1"
-            placeholder="e.g. 175"
-            required
-          >
+          <input id="profileHeight" type="number" min="100" max="250" step="0.1" placeholder="e.g. 175" required>
         </div>
-
         <div>
           <label for="profileWeight">Weight (kg)</label>
-          <input
-            id="profileWeight"
-            type="number"
-            min="25"
-            max="350"
-            step="0.1"
-            placeholder="e.g. 75"
-            required
-          >
+          <input id="profileWeight" type="number" min="25" max="350" step="0.1" placeholder="e.g. 75" required>
         </div>
-
         <div>
           <label for="profileBodyFat">Body fat (%)</label>
-          <input
-            id="profileBodyFat"
-            type="number"
-            min="2"
-            max="70"
-            step="0.1"
-            placeholder="e.g. 20"
-            required
-          >
+          <input id="profileBodyFat" type="number" min="2" max="70" step="0.1" placeholder="e.g. 20" required>
         </div>
-
         <div>
           <label for="profileActivity">Activity level</label>
           <select id="profileActivity" required>
@@ -364,10 +322,7 @@
         </div>
       </div>
 
-      <p class="small-note">
-        Activity level means your overall daily activity, including exercise, work and movement outside training.
-      </p>
-
+      <p class="small-note">Activity level means your overall daily activity, including exercise, work and movement outside training.</p>
       <label>Fitness goals (select multiple)</label>
       <div class="goal-options">
         <label><input type="checkbox" name="profileGoals" value="Fat loss"> Fat loss</label>
@@ -377,7 +332,6 @@
         <label><input type="checkbox" name="profileGoals" value="Flexibility"> Flexibility</label>
         <label><input type="checkbox" name="profileGoals" value="General fitness"> General fitness</label>
       </div>
-
       <div class="dialog-actions">
         <button type="button" class="secondary-btn" id="cancelProfileBtn">Cancel</button>
         <button type="submit" class="primary-btn">SAVE PROFILE</button>
@@ -394,16 +348,9 @@
       </div>
       <button type="button" class="close-btn" id="closeProfilesDialog">×</button>
     </div>
-
     <div id="profileList" class="profile-list"></div>
-
-    <button type="button" class="primary-btn full-btn" id="addProfileBtn">
-      ＋ ADD PROFILE
-    </button>
-
-    <p class="small-note">
-      These profiles are stored only in this browser on this device.
-    </p>
+    <button type="button" class="primary-btn full-btn" id="addProfileBtn">＋ ADD PROFILE</button>
+    <p class="small-note">These profiles are stored only in this browser on this device.</p>
   </dialog>
 
   <!-- DELETE CONFIRMATION -->
@@ -415,17 +362,118 @@
       </div>
       <button type="button" class="close-btn" id="cancelDeleteBtn">×</button>
     </div>
-
     <p id="confirmMessage">Are you sure you want to delete this profile?</p>
-
     <div class="dialog-actions">
       <button type="button" class="secondary-btn" id="keepProfileBtn">Cancel</button>
       <button type="button" class="danger-btn" id="confirmDeleteBtn">DELETE PROFILE</button>
     </div>
   </dialog>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <!-- FOOD ENTRY -->
+  <dialog id="foodEntryDialog" class="app-dialog">
+    <form id="foodEntryForm">
+      <div class="dialog-heading">
+        <div>
+          <p class="eyebrow">NUTRITION LOG</p>
+          <h2 id="foodEntryTitle">Add food</h2>
+        </div>
+        <button type="button" class="close-btn" id="closeFoodEntryBtn">×</button>
+      </div>
+      <input type="hidden" id="foodEntryId">
+      <input type="hidden" id="foodEntrySourceId">
+      <p class="food-entry-name" id="foodEntryFoodName"></p>
+      <label for="foodEntryMeal">Meal</label>
+      <select id="foodEntryMeal">
+        <option>Breakfast</option>
+        <option>Lunch</option>
+        <option>Evening snack</option>
+        <option>Dinner</option>
+      </select>
+      <div class="form-grid">
+        <div>
+          <label for="foodEntryQuantity">Quantity</label>
+          <input id="foodEntryQuantity" type="number" min="0.1" max="10000" step="0.1" value="100" required>
+        </div>
+        <div>
+          <label for="foodEntryUnit">Unit</label>
+          <select id="foodEntryUnit"><option value="g">grams (g)</option></select>
+        </div>
+      </div>
+      <p class="small-note" id="foodEntryBaseNote">Nutrition values are calculated from the database's per-100g values.</p>
+      <div class="dialog-actions">
+        <button type="button" class="secondary-btn" id="cancelFoodEntryBtn">Cancel</button>
+        <button type="submit" class="primary-btn">ADD TO LOG</button>
+      </div>
+    </form>
+  </dialog>
 
+  <!-- CUSTOM FOOD -->
+  <dialog id="customFoodDialog" class="app-dialog">
+    <form id="customFoodForm">
+      <div class="dialog-heading">
+        <div>
+          <p class="eyebrow">PERSONAL FOOD DATABASE</p>
+          <h2>Create custom food</h2>
+        </div>
+        <button type="button" class="close-btn" id="closeCustomFoodBtn">×</button>
+      </div>
+      <label for="customFoodName">Food name</label>
+      <input id="customFoodName" type="text" maxlength="70" placeholder="e.g. Homemade paneer bhurji" required>
+      <label for="customFoodBasis">Nutrition basis</label>
+      <select id="customFoodBasis">
+        <option value="100g">Per 100 g</option>
+        <option value="100ml">Per 100 ml</option>
+        <option value="serving">Per serving</option>
+      </select>
+      <div class="form-grid">
+        <div><label for="customCalories">Calories (kcal)</label><input id="customCalories" type="number" min="0" max="1000" step="0.1" required></div>
+        <div><label for="customProtein">Protein (g)</label><input id="customProtein" type="number" min="0" max="100" step="0.1" required></div>
+        <div><label for="customCarbs">Carbs (g)</label><input id="customCarbs" type="number" min="0" max="100" step="0.1" required></div>
+        <div><label for="customFats">Fats (g)</label><input id="customFats" type="number" min="0" max="100" step="0.1" required></div>
+        <div><label for="customFibre">Fibre (g)</label><input id="customFibre" type="number" min="0" max="100" step="0.1" value="0" required></div>
+      </div>
+      <p class="small-note">Enter values from the product label or your own recipe calculation. Custom foods are saved only on this device.</p>
+      <div class="dialog-actions">
+        <button type="button" class="secondary-btn" id="cancelCustomFoodBtn">Cancel</button>
+        <button type="submit" class="primary-btn">SAVE FOOD</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- QUICK MACRO -->
+  <dialog id="quickMacroDialog" class="app-dialog">
+    <form id="quickMacroForm">
+      <div class="dialog-heading">
+        <div>
+          <p class="eyebrow">MANUAL ENTRY</p>
+          <h2>Quick macros</h2>
+        </div>
+        <button type="button" class="close-btn" id="closeQuickMacroBtn">×</button>
+      </div>
+      <label for="quickMacroName">Entry name</label>
+      <input id="quickMacroName" type="text" maxlength="70" placeholder="e.g. Office lunch" required>
+      <label for="quickMacroMeal">Meal</label>
+      <select id="quickMacroMeal">
+        <option>Breakfast</option>
+        <option>Lunch</option>
+        <option>Evening snack</option>
+        <option>Dinner</option>
+      </select>
+      <div class="form-grid">
+        <div><label for="quickCalories">Calories (kcal)</label><input id="quickCalories" type="number" min="0" max="10000" step="0.1" required></div>
+        <div><label for="quickProtein">Protein (g)</label><input id="quickProtein" type="number" min="0" max="1000" step="0.1" required></div>
+        <div><label for="quickCarbs">Carbs (g)</label><input id="quickCarbs" type="number" min="0" max="1000" step="0.1" required></div>
+        <div><label for="quickFats">Fats (g)</label><input id="quickFats" type="number" min="0" max="1000" step="0.1" required></div>
+        <div><label for="quickFibre">Fibre (g)</label><input id="quickFibre" type="number" min="0" max="1000" step="0.1" value="0" required></div>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="secondary-btn" id="cancelQuickMacroBtn">Cancel</button>
+        <button type="submit" class="primary-btn">ADD ENTRY</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="./app.js"></script>
 </body>
 </html>
