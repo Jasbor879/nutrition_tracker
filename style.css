@@ -221,3 +221,25 @@ button { cursor: pointer; }
   .attribute-grid { gap: 5px; }
   .attribute-card strong { font-size: 19px; }
 }
+/* PROFILE DELETION */
+
+.danger-button {
+    border: 1px solid #a94b65;
+    background: rgba(255, 75, 110, .12);
+    color: #ff8da5;
+    padding: 14px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 750;
+    cursor: pointer;
+    margin-top: 8px;
+}
+
+.danger-button:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+}
+
+.danger-button:not(:disabled):active {
+    background: rgba(255, 75, 110, .25);
+}
