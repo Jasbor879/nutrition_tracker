@@ -1,104 +1,92 @@
-const CACHE_NAME = "hunter-fitness-v2";
+const CACHE_NAME = "hunter-fitness-v3";
 
 const APP_FILES = [
-    "./",
-    "./index.html",
-    "./style.css",
-    "./app.js",
-    "./manifest.json"
+  "./",
+  "./index.html",
+  "./style.css",
+  "./app.js",
+  "./manifest.json"
 ];
 
-/* =========================================
-   INSTALL
-========================================= */
-
+// Install updated application files
 self.addEventListener("install", event => {
-    event.waitUntil(
-        caches.open(CACHE_NAME)
-            .then(cache => cache.addAll(APP_FILES))
-            .then(() => self.skipWaiting())
-    );
+  event.waitUntil(
+    caches.open(CACHE_NAME)
+      .then(cache => cache.addAll(APP_FILES))
+      .then(() => self.skipWaiting())
+  );
 });
 
-/* =========================================
-   ACTIVATE
-========================================= */
-
+// Activate new cache and remove older Hunter caches
 self.addEventListener("activate", event => {
-    event.waitUntil(
-        caches.keys().then(keys => {
-            return Promise.all(
-                keys
-                    .filter(key =>
-                        key.startsWith("hunter-fitness-") &&
-                        key !== CACHE_NAME
-                    )
-                    .map(key => caches.delete(key))
-            );
-        }).then(() => self.clients.claim())
-    );
+  event.waitUntil(
+    caches.keys()
+      .then(cacheNames => {
+        return Promise.all(
+          cacheNames
+            .filter(name =>
+              name.startsWith("hunter-fitness-") &&
+              name !== CACHE_NAME
+            )
+            .map(name => caches.delete(name))
+        );
+      })
+      .then(() => self.clients.claim())
+  );
 });
 
-/* =========================================
-   FETCH
-========================================= */
-
+// Serve application files offline
 self.addEventListener("fetch", event => {
-    const request = event.request;
+  const request = event.request;
 
-    if (request.method !== "GET") {
-        return;
-    }
+  if (request.method !== "GET") return;
 
-    const url = new URL(request.url);
+  const url = new URL(request.url);
 
-    if (url.origin !== self.location.origin) {
-        return;
-    }
+  if (url.origin !== self.location.origin) return;
 
-    // App navigation: network first, cached page as fallback.
-    if (request.mode === "navigate") {
-        event.respondWith(
-            fetch(request)
-                .then(response => {
-                    if (response.ok) {
-                        const copy = response.clone();
-
-                        caches.open(CACHE_NAME).then(cache => {
-                            cache.put("./index.html", copy);
-                        });
-                    }
-
-                    return response;
-                })
-                .catch(async () => {
-                    return (
-                        await caches.match("./index.html")
-                    ) || Response.error();
-                })
-        );
-
-        return;
-    }
-
-    // Other app files: cache first.
+  // Navigation: network first, cached app fallback
+  if (request.mode === "navigate") {
     event.respondWith(
-        caches.match(request).then(cached => {
-            if (cached) {
-                return cached;
-            }
+      fetch(request)
+        .then(response => {
+          if (response.ok) {
+            const copy = response.clone();
 
-            return fetch(request).then(response => {
-                if (response.ok) {
-                    const copy = response.clone();
-
-                    caches.open(CACHE_NAME).then(cache => {
-                        cache.put(request, copy);
-                    });
-                }
-
-                return response;
+            caches.open(CACHE_NAME).then(cache => {
+              cache.put("./index.html", copy);
             });
+          }
+
+          return response;
+        })
+        .catch(async () => {
+          return (
+            await caches.match("./index.html")
+          ) || Response.error();
         })
     );
+
+    return;
+  }
+
+  // Static files: cache first, then network
+  event.respondWith(
+    caches.match(request)
+      .then(cachedResponse => {
+        if (cachedResponse) return cachedResponse;
+
+        return fetch(request).then(response => {
+          if (response.ok) {
+            const copy = response.clone();
+
+            caches.open(CACHE_NAME).then(cache => {
+              cache.put(request, copy);
+            });
+          }
+
+          return response;
+        });
+      })
+  );
 });
